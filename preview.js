@@ -116,6 +116,8 @@ const detailTitle = document.querySelector("#detail-title");
 const lessonBack = { observe: "map", report: "detail", visit: "report", review: "visit", done: "map", refresher: "map", camphor: "map", "camphor-leaf": "camphor", "camphor-question": "camphor-leaf", "camphor-done": "map" };
 Object.assign(lessonBack, { maple: "camphor-done", "maple-leaf": "maple", "maple-question": "maple-leaf" });
 let section = "home";
+let plantPhotoPreview = "";
+let plantPhotoStatus = "";
 let searchTerm = "";
 let guideQuery = "";
 let guidePlant = "ginkgo";
@@ -470,6 +472,21 @@ function render() {
     addPageNavigation();
     return;
   }
+  if (section === "identify" && stage === "map") {
+    screen.innerHTML = `<section class="identify-panel">
+      <h1>拍照识植物</h1>
+      <p>拍清叶片、花或整株，一张照片尽量只拍一种植物。</p>
+      <div class="identify-preview">${plantPhotoPreview ? `<img src="${plantPhotoPreview}" alt="待识别的植物照片">` : "拍照或选图后在这里预览"}</div>
+      <div class="identify-upload">
+        <label class="choice">拍照<input type="file" accept="image/*" capture="environment" data-identify-photo aria-label="拍摄植物照片"></label>
+        <label class="choice">从相册选图<input type="file" accept="image/*" data-identify-photo aria-label="从相册选择植物照片"></label>
+      </div>
+      <p class="note" role="status">${plantPhotoStatus || (plantPhotoPreview ? "照片只在此页预览。打开识别网站后可重新选择同一张照片。" : "")}</p>
+      <a href="https://www.picturethisai.com/zh-tw/identify" target="_blank" rel="noopener noreferrer">在 PictureThis 识别</a>
+      <div class="group">${choice("打开植物资料库", "open-library")}</div>
+    </section>`;
+    return;
+  }
   if (section === "practice" && stage === "map") {
     screen.innerHTML = practicePage();
     return;
@@ -726,6 +743,23 @@ screen.addEventListener("error", (event) => {
 
 screen.addEventListener("change", async (event) => {
   const input = event.target;
+  if (input.matches("[data-identify-photo]")) {
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      const image = await createImageBitmap(file);
+      image.close();
+      if (!input.isConnected) return;
+      if (plantPhotoPreview) URL.revokeObjectURL(plantPhotoPreview);
+      plantPhotoPreview = URL.createObjectURL(file);
+      plantPhotoStatus = "";
+    } catch {
+      if (!input.isConnected) return;
+      plantPhotoStatus = "无法读取这张照片，请试试 JPG 或 PNG。";
+    }
+    render();
+    return;
+  }
   if (!input.matches("[data-pass-avatar]") || !input.files[0]) return;
   try {
     const image = await createImageBitmap(input.files[0]);
