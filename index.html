@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>外星生物观察员</title>
+  <link rel="stylesheet" href="preview.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header id="detail-header" class="detail-header" hidden>
+      <button id="back" class="back-arrow" type="button" aria-label="返回上一页"><span aria-hidden="true"></span></button>
+      <h1 id="detail-title" hidden>植物图鉴</h1>
+    </header>
+    <div id="progress" class="progress" role="progressbar" aria-label="委托进度" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span></span></div>
+    <div id="screen" class="screen"></div>
+    <nav id="tabs" class="bottom-tabs" aria-label="主导航" hidden>
+      <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/><path d="m12 9 1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="currentColor" stroke="none"/></svg><span>探索</span></button>
+      <button type="button" data-tab="practice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l3 3v14H7zM4 6v16h13M10 9h7m-7 4h7m-7 4h4"/></svg><span>复习</span></button>
+      <button type="button" data-tab="book"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 6 6M7.5 10h5M10 7.5v5"/></svg><span>图鉴</span></button>
+      <button type="button" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3 2 6m8-6-2 6M7 3h10"/><circle cx="12" cy="15" r="6"/><path d="m12 12 1 2 2 .3-1.5 1.4.4 2.1L12 17l-1.9.8.4-2.1L9 14.3l2-.3z" fill="currentColor" stroke="none"/></svg><span>调查员</span></button>
+    </nav>
+  </main>
+</body>
+</html>
