@@ -646,10 +646,14 @@ input { min-width: 0; width: 100%; min-height: 3rem; padding: .6rem .8rem; font:
 .course-orbit:nth-child(2)::before { clip-path: polygon(61.9% 0, 66.1% 0, 40.7% 100%, 39.3% 100%); }
 .course-orbit:nth-child(3)::before { clip-path: polygon(39.1% 0, 40.9% 0, 58.9% 100%, 57.1% 100%); }
 .course-orbit:nth-child(4)::before { clip-path: polygon(57.55% 0, 58.45% 0, 37.45% 100%, 34.55% 100%); }
+.course-orbit:nth-child(5)::before { clip-path: polygon(34.5% 0, 37.5% 0, 61% 100%, 60% 100%); }
+.course-orbit:nth-child(6)::before { clip-path: polygon(60% 0, 61% 0, 40.5% 100%, 37.5% 100%); }
 .course-orbit:nth-child(1) .orbit-button { margin-inline-start: 28%; }
 .course-orbit:nth-child(2) .orbit-button { margin-inline-end: 20%; }
 .course-orbit:nth-child(3) .orbit-button { margin-inline-start: 16%; }
 .course-orbit:nth-child(4) .orbit-button { margin-inline-end: 28%; }
+.course-orbit:nth-child(5) .orbit-button { margin-inline-start: 22%; }
+.course-orbit:nth-child(6) .orbit-button { margin-inline-end: 22%; }
 .orbit-button { --stage-tilt: -7deg; position: relative; container-type: inline-size; display: grid; align-items: center; width: min(70%, clamp(12rem, 62vw, 17rem)); padding: .7rem .5rem; border: 0; border-radius: .65rem; background: transparent; }
 .course-orbit:nth-child(even) .orbit-button { --stage-tilt: 7deg; }
 .stage-stack { display: grid; justify-items: center; gap: 3cqw; transform: rotate(var(--stage-tilt)); }
