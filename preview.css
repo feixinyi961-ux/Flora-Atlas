@@ -344,7 +344,9 @@ h1 { font-size: clamp(1.65rem, 7vw, 2.55rem); line-height: 1.2; text-wrap: balan
 .challenge-scene .player-reaction::before { inset: 21% 0 12%; background: #aea5f4; }
 .challenge-controls .action { width: 100%; color: var(--ink); }
 .challenge-controls:has(.challenge-text-action) { justify-items: center; gap: .55rem; }
-.challenge-text-action { justify-self: center; min-height: 2.75rem; padding-inline: 1rem; border: 0; background: transparent; color: #dfd0f7; font-weight: 700; }
+.challenge-text-action { justify-self: center; min-height: 2.75rem; padding-inline: 1rem; border: 0; background: transparent; color: #dfd0f7; font-weight: 400; }
+.maple-detail { overflow: hidden; }
+.maple-detail img { transform: scale(1.65); transform-origin: 72% 24%; }
 .route-heading-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .7rem; font-size: .85rem; }
 .route-review-button { min-height: 2.6rem; padding: .25rem .7rem; border: var(--edge); border-radius: var(--sticker-corners); color: var(--ink); background: var(--lime); font-weight: 850; }
 .dialogue-scene .action { color: var(--ink); }
