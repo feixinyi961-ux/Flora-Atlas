@@ -557,7 +557,7 @@ function render() {
       ${playerReaction("correct")}
     </div>
     <div class="challenge-controls group">${action(section === "practice" ? "继续" : "开始进阶挑战", "start-challenge")}
-      ${section === "practice" ? "" : choice("继续基础学习", "report")}</div>`,
+      ${section === "practice" ? "" : '<button class="challenge-text-action" type="button" data-action="report">继续基础学习</button>'}</div>`,
     review: () => `${quizPrompt("换图复习", "哪张图是银杏？", "找找像扇子一样展开的叶片。")}
       <div class="pair"><button class="tile sample" data-action="review-wrong" aria-pressed="${answer === "wrong"}" aria-label="图一，叶缘有明显尖裂片">
       ${photo("contrast", "对照叶片实拍")}图一</button>
