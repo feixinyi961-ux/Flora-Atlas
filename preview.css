@@ -509,12 +509,12 @@ input { min-width: 0; width: 100%; min-height: 3rem; padding: .6rem .8rem; font:
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: .3rem;
-  padding: .55rem .75rem max(.55rem, env(safe-area-inset-bottom));
+  padding: .35rem .75rem max(.35rem, env(safe-area-inset-bottom));
   background: radial-gradient(circle, #8e7bc222 1px, transparent 1.5px) 0 0 / 10px 10px, #201735;
   border-top: 1px solid rgb(255 255 255 / 10%);
 }
 .bottom-tabs button { display: grid; justify-items: center; align-content: center; gap: .2rem; min-height: 3rem; padding: .15rem; background: transparent; color: #aaa1b6; border: 0; font-size: .78rem; line-height: 1.2; font-weight: 700; transition: transform .15s ease; }
-.bottom-tabs .camera-tab { grid-column: 3; grid-row: 1; width: 4.25rem; max-width: 100%; aspect-ratio: 1; justify-self: center; align-self: start; translate: 0 calc(-50% - .55rem); border: 3px solid #201735; border-radius: 50%; color: var(--ink); background: #9bf4e3; }
+.bottom-tabs .camera-tab { grid-column: 3; grid-row: 1; width: 4.25rem; max-width: 100%; aspect-ratio: 1; justify-self: center; align-self: start; margin-bottom: -1.25rem; translate: 0 calc(-50% - .35rem); border: 3px solid #201735; border-radius: 50%; color: var(--ink); background: #9bf4e3; }
 .bottom-tabs .camera-tab svg { width: 1.95rem; height: 1.95rem; }
 .bottom-tabs .camera-tab[aria-current="page"] { color: var(--ink); background: var(--lime); }
 .identify-panel { display: grid; gap: .85rem; }
