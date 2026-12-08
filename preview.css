@@ -294,7 +294,7 @@ h1 { font-size: clamp(1.65rem, 7vw, 2.55rem); line-height: 1.2; text-wrap: balan
 @media (prefers-reduced-motion: no-preference) {
   .identify-success .player-reaction[data-mood="correct"] .sprite-player { animation: player-reconsider .38s ease-out both; }
 }
-.identify-success .challenge-controls { grid-row: 5; width: 100%; }
+.identify-success .challenge-controls { grid-row: 5; width: 100%; margin-bottom: max(clamp(1.5rem, 5dvh, 3rem), env(safe-area-inset-bottom)); }
 .identify-confetti { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
 .identify-confetti i { position: absolute; top: 47%; left: 50%; width: .45rem; height: .75rem; background: #d2adff; opacity: 0; }
 .identify-confetti i:nth-child(3n) { background: var(--lime); }

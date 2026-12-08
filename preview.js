@@ -358,6 +358,17 @@ function practicePage() {
     ${choice(mistakes.length ? "重练错题" : "复习报告", "report-practice")}</div>`;
 }
 
+function plantCelebration(title, next, label = "继续学习", showMenu = true) {
+  return `<div class="identify-success">
+    <div class="identify-confetti" aria-hidden="true">${Array.from({ length: 12 }, (_, index) => `<i style="--angle:${index * 30}deg"></i>`).join("")}</div>
+    <div class="identify-result" role="status"><h1>${title}</h1></div>
+    ${playerReaction("correct")}
+    <div class="challenge-controls group">${action(label, next)}
+      ${showMenu ? '<button class="challenge-text-action" type="button" data-action="leave-ginkgo">返回主菜单</button>' : ""}
+    </div>
+  </div>`;
+}
+
 function render() {
   const challengeOpen = stage === "challenge" && !bookOpen;
   const app = screen.closest(".app");
@@ -365,7 +376,8 @@ function render() {
   app.classList.toggle("dialogue-screen", ["briefing", "landing", "visit"].includes(stage) && !bookOpen);
   app.classList.toggle("register-screen", stage === "register" || stage === "intern-pass");
   app.classList.toggle("challenge-screen", challengeOpen);
-  app.classList.toggle("quiz-mode", ["posture", "location", "observe", "detail", "report", "review", "camphor", "camphor-leaf", "camphor-question", "maple", "maple-leaf", "maple-question"].includes(stage) && !bookOpen);
+  const celebration = ["done", "camphor-done", "maple-done"].includes(stage) || (stage === "posture" && answer === "identify-correct");
+  app.classList.toggle("quiz-mode", (celebration || ["posture", "location", "observe", "detail", "report", "review", "camphor", "camphor-leaf", "camphor-question", "maple", "maple-leaf", "maple-question"].includes(stage)) && !bookOpen);
   detailHeader.hidden = !(challengeOpen || bookOpen || section === "library" || stage === "detail" || Object.hasOwn(lessonBack, stage));
   detailTitle.hidden = !bookOpen;
   const showTabs = Boolean((record.trained || record.completed) && stage === "map" && !bookOpen && section !== "library");
@@ -385,7 +397,7 @@ function render() {
   const progressMax = trainingStage ? trainingSteps.length : 6;
   const progressStep = trainingStage ? trainingStep
     : challengeOpen && section === "practice" ? 0
-    : stage === "review" ? steps.challenge : (steps[stage] ?? { maple: 1, "maple-leaf": 2, "maple-question": 4 }[stage]);
+    : stage === "review" ? steps.challenge : (steps[stage] ?? { maple: 1, "maple-leaf": 2, "maple-question": 4, "maple-done": 6 }[stage]);
   progress.setAttribute("aria-label", trainingStage ? "观察入门进度" : "委托进度");
   progress.setAttribute("aria-valuemax", progressMax);
   progress.setAttribute("aria-valuenow", progressStep);
@@ -488,14 +500,7 @@ function render() {
       <nav class="register-nav" aria-label="报到步骤"><button type="button" data-action="back-to-register" aria-label="上一步">‹</button><button type="button" data-action="start-briefing" aria-label="下一步">›</button></nav>`,
     briefing: () => dialogue(briefing, "观测局通讯", "降落浙江"),
     landing: () => dialogue(landing, "浙江公园 · 飞船降落", "去看整株"),
-    posture: () => answer === "identify-correct" ? `<div class="identify-success" role="status">
-      <div class="identify-confetti" aria-hidden="true">${Array.from({ length: 12 }, (_, index) => `<i style="--angle:${index * 30}deg"></i>`).join("")}</div>
-      <div class="identify-result" role="status"><h1>认对了，是银杏！</h1></div>
-      ${playerReaction("correct")}
-      <div class="challenge-controls group">
-        ${action("继续学习", "continue-ginkgo")}
-        <button class="challenge-text-action" type="button" data-action="leave-ginkgo">返回主菜单</button>
-      </div></div>` : `<div class="posture-options group">
+    posture: () => answer === "identify-correct" ? plantCelebration("认对了，是银杏！", "continue-ginkgo") : `<div class="posture-options group">
       ${quizPrompt("整株观察", ["identify", "identify-retry"].includes(answer) ? "这是什么植物？" : "这株植物是——", answer === "identify-retry" ? feedback : answer === "identify" ? "" : "看看整棵树朝哪个方向长。", playerReaction(answer === "direction" ? "correct" : answer === "identify-retry" ? "wrong" : "thinking"))}
       ${tree}
       ${["identify", "identify-retry"].includes(answer)
@@ -524,8 +529,8 @@ function render() {
       <div class="group">${choice("看靠近叶柄的三条明显叶脉", "evidence-1", answer === "1")}
       ${choice("只看叶子是不是绿色", "evidence-0", answer === "0")}</div>
       ${quizFooter(reportVerified ? action("完成委托", "finish-camphor") : action("确认", "check-camphor", !answer))}`,
-    "camphor-done": () => `${heading("第 2 / 3 种", "香樟已点亮")}<p>记住叶柄附近的三条粗线。</p>
-      ${action("认识挪威槭", "maple")}`,
+    "camphor-done": () => plantCelebration("香樟已点亮！", "maple"),
+    "maple-done": () => plantCelebration("本轮三种植物已点亮！", "map", "返回主菜单", false),
     maple: () => `${heading("第 3 / 3 种 · 看照片", "认识挪威槭")}
       <div class="panel photo-panel">${photo("contrast", "挪威槭的两片完整叶子")}</div>
       ${spoken("阿浙", "先看看叶片的整体轮廓，像不像一只张开的手？")}
@@ -584,13 +589,10 @@ function render() {
       <button class="tile sample" data-action="review-correct" aria-pressed="${answer === "correct"}" aria-label="图二，扇形轮廓">
       ${photo("review", "不同角度的银杏叶实拍")}图二</button></div>
       ${quizFooter(reportVerified ? action(section === "practice" ? "完成复习" : "继续答题", "finish-review") : action("确认", "check-review", !answer))}`,
-    done: () => `${heading("浙江站 · 委托完成", "首份报告已归档")}
-      <div class="panel photo-panel detail-photo">${ginkgoPhoto("leaf")}</div><p>你认出了银杏。下次在公园见到它，记得找那片像扇子的叶子。</p>
-      ${reviewMistake ? '<p class="note">已记录这次错题，重新调查时可以再练。</p>' : ""}
-      ${action("打开图鉴", "book")}${choice("回浙江地图", "reset")}`
+    done: () => plantCelebration("银杏已点亮！", "camphor")
   };
   screen.innerHTML = pages[stage]();
-  if (stage !== "map" && !(stage === "posture" && answer === "identify-correct") && !screen.querySelector(".register-nav")) addPageNavigation();
+  if (stage !== "map" && !celebration && !screen.querySelector(".register-nav")) addPageNavigation();
 }
 
 function addPageNavigation() {
@@ -627,7 +629,7 @@ function startLessonReport(includeAdvanced = false) {
 function finishLesson() {
   saveRecord({ completed: true, reviewMistake, learnedDay: record.learnedDay || localDay(),
     missedQuestions: [...new Set([...(Array.isArray(record.missedQuestions) ? record.missedQuestions : []), ...missedQuestions, ...(reviewMistake ? [0] : [])])] });
-  go("camphor");
+  go("done");
 }
 
 function openBook() {
@@ -812,6 +814,7 @@ screen.addEventListener("click", (event) => {
         saveRecord({ camphorCompleted: true });
         return go("camphor-done");
       case "maple":
+      case "camphor":
       case "maple-leaf":
       case "maple-question":
         return go(key);
@@ -822,7 +825,7 @@ screen.addEventListener("click", (event) => {
       case "finish-maple":
         if (!reportVerified) return;
         saveRecord({ mapleCompleted: true });
-        return go("map");
+        return go("maple-done");
       case "start":
         if (stage !== "map") return;
         line = 0;
