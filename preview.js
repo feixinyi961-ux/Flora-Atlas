@@ -573,7 +573,7 @@ function render() {
       ${action("打开图鉴", "book")}${choice("回浙江地图", "reset")}`
   };
   screen.innerHTML = pages[stage]();
-  if (stage !== "map" && !screen.querySelector(".register-nav")) addPageNavigation();
+  if (stage !== "map" && !(stage === "posture" && answer === "identify-correct") && !screen.querySelector(".register-nav")) addPageNavigation();
 }
 
 function addPageNavigation() {

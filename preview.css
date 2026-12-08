@@ -292,7 +292,10 @@ h1 { font-size: clamp(1.65rem, 7vw, 2.55rem); line-height: 1.2; text-wrap: balan
 .identify-result { grid-row: 2; position: relative; padding: .7rem 1.2rem; border: 2px solid #866da8; border-radius: .8rem; background: #30234a; }
 .identify-result::after { content: ""; position: absolute; left: calc(50% - .35rem); bottom: -.45rem; width: .7rem; height: .7rem; background: inherit; border: solid #866da8; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .identify-result h1 { font-size: clamp(1.2rem, 5vw, 1.65rem); }
-.identify-success .player-reaction { grid-row: 3; width: min(46vw, 20dvh, 12rem); max-width: none; }
+.identify-success .player-reaction { grid-row: 3; width: min(56vw, 24dvh, 14rem); max-width: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .identify-success .player-reaction[data-mood="correct"] .sprite-player { animation: player-reconsider .38s ease-out both; }
+}
 .identify-success .challenge-controls { grid-row: 5; width: 100%; }
 .identify-confetti { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
 .identify-confetti i { position: absolute; top: 47%; left: 50%; width: .45rem; height: .75rem; background: #d2adff; opacity: 0; }
