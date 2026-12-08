@@ -296,6 +296,32 @@ h1 { font-size: clamp(1.65rem, 7vw, 2.55rem); line-height: 1.2; text-wrap: balan
   .identify-success .player-reaction[data-mood="correct"] .sprite-player { animation: player-reconsider .38s ease-out both; }
 }
 .identify-success .challenge-controls { grid-row: 5; width: 100%; margin-bottom: max(clamp(1.5rem, 5dvh, 3rem), env(safe-area-inset-bottom)); }
+.daily-summary { display: grid; flex: 1; align-content: center; gap: clamp(1rem, 4dvh, 2rem); padding-block: 1rem max(1.75rem, env(safe-area-inset-bottom)); text-align: center; }
+.daily-summary-hero { display: grid; justify-items: center; gap: .5rem; }
+.daily-summary-hero .quiz-vivi { width: min(15rem, 55vw, 28dvh); max-width: none; }
+.daily-summary-hero h1 { color: #e6fa86; }
+.daily-summary-hero p { color: #e6dcf6; }
+.daily-summary-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin: 0; }
+.daily-summary-stats > div { --stat-accent: #e6fa86; overflow: hidden; border: 1px solid var(--stat-accent); border-radius: .65rem; background: #30234a; }
+.daily-summary-stats > div:first-child { --stat-accent: #d8c6f5; }
+.daily-summary-stats > div:last-child { --stat-accent: #97e1ee; }
+.daily-summary-stats dt { padding: .3rem .1rem; color: var(--ink); background: var(--stat-accent); font-size: .82rem; font-weight: 700; }
+.daily-summary-stats dd { margin: 0; padding: .65rem .1rem; color: var(--stat-accent); font-size: 1.3rem; font-weight: 800; }
+@media (prefers-reduced-motion: no-preference) {
+  .daily-summary-hero { animation: daily-hero-rise .7s ease-out both; }
+  .daily-summary-stats > div { animation: daily-stat-pop .28s cubic-bezier(.2,.8,.22,1.2) both; animation-delay: .72s; }
+  .daily-summary-stats > div:nth-child(2) { animation-delay: .87s; }
+  .daily-summary-stats > div:nth-child(3) { animation-delay: 1.02s; }
+  @keyframes daily-hero-rise {
+    0% { opacity: 0; transform: translateY(2.5rem); }
+    25%, 55% { opacity: 1; transform: translateY(2.5rem); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes daily-stat-pop {
+    from { opacity: 0; transform: translateY(.7rem) scale(.88); }
+    to { opacity: 1; transform: none; }
+  }
+}
 .identify-confetti { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
 .identify-confetti i { position: absolute; top: 47%; left: 50%; width: .45rem; height: .75rem; background: #d2adff; opacity: 0; }
 .identify-confetti i:nth-child(3n) { background: var(--lime); }

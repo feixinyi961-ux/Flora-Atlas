@@ -81,6 +81,22 @@ const reportQuestions = [
   }
 ];
 const basicReportCount = 4;
+const plantExercises = {
+  camphor: [
+    ["要认香樟，先看哪里？", ["叶子的颜色", "靠近叶柄的三条明显叶脉"], 1, "找叶柄附近三条明显的粗线。"],
+    ["另外两条粗线从哪里向两边伸开？", ["靠近叶柄的地方", "叶尖"], 0, "从叶柄附近往外看。"],
+    ["叶片是绿色，就能确定是香樟吗？", ["能", "不能"], 1, "许多植物的叶子都是绿色，要结合叶脉判断。"],
+    ["远看树冠后，走近应该做什么？", ["数地上的落叶", "观察叶片上粗线的走向"], 1, "远看整株，近看叶脉。"]
+  ],
+  maple: [
+    ["挪威槭叶缘有什么线索？", ["圆圆的扇形边缘", "分成几块，有明显尖角"], 1, "找找叶缘突出的尖角。"],
+    ["挪威槭的叶片更像什么？", ["张开的手掌", "细长的带子"], 0, "从叶片中央往外看，几块叶尖向外伸开。"],
+    ["要区别照片里的挪威槭和银杏，可以看什么？", ["叶缘轮廓", "两片叶子的颜色是否一样"], 0, "比较挪威槭的尖角和银杏的扇形轮廓。"],
+    ["两片叶子大小不同，还能用同一个线索吗？", ["不能，只能比大小", "能，继续观察叶缘尖角"], 1, "叶片大小可以不同，叶缘形状仍能提供线索。"]
+  ]
+};
+let plantExerciseIndex = 0;
+const dailyReward = 30;
 const identifyQuestionIndex = reportQuestions.length;
 const identifyQuestion = {
   title: "照片里的这株是什么植物？",
@@ -369,6 +385,31 @@ function plantCelebration(title, next, label = "继续学习", showMenu = true) 
   </div>`;
 }
 
+function plantExercise(plant) {
+  const questions = plantExercises[plant];
+  const [title, options] = questions[plantExerciseIndex];
+  return `${quizPrompt(`${plant === "camphor" ? "香樟" : "挪威槭"} · 第 ${plantExerciseIndex + 1} / ${questions.length} 题`, title)}
+    <div class="group">${options.map((option, index) => choice(option, `evidence-${index}`, answer === String(index))).join("")}</div>
+    ${quizFooter(reportVerified
+      ? action(plantExerciseIndex === questions.length - 1 ? "完成学习" : "下一题", `finish-${plant}`)
+      : action("确认", `check-${plant}`, !answer))}`;
+}
+
+function dailySummary() {
+  const claimed = record.lastExperienceDay === localDay();
+  const experience = Number(record.experience) || 0;
+  return `<section class="daily-summary">
+    <div class="daily-summary-hero"><div class="quiz-vivi">${sprite("vivi", "excited")}</div>
+      <h1>今日调查完成！</h1><p>银杏、香樟和挪威槭已收进图鉴。</p></div>
+    <dl class="daily-summary-stats">
+      <div><dt>本轮植物</dt><dd>3 株</dd></div>
+      <div><dt>本轮经验</dt><dd>+${claimed ? 0 : dailyReward}</dd></div>
+      <div><dt>累计经验</dt><dd>${experience}</dd></div>
+    </dl>
+    ${action(claimed ? "返回主菜单" : "领取经验", "claim-daily-experience")}
+  </section>`;
+}
+
 function render() {
   const challengeOpen = stage === "challenge" && !bookOpen;
   const app = screen.closest(".app");
@@ -525,12 +566,9 @@ function render() {
       <div class="panel photo-panel">${photo("camphor-leaf", "香樟叶片实拍")}</div>
       ${spoken("阿浙", "**一条粗线在中间**，另外两条从靠近**叶柄**的地方向两边伸开。认香樟时，可以先找这个线索。")}
       ${action("开始练习", "camphor-question")}${camphorCredits()}`,
-    "camphor-question": () => `${quizPrompt("核查报告", "要认香樟，先看哪里？")}
-      <div class="group">${choice("看靠近叶柄的三条明显叶脉", "evidence-1", answer === "1")}
-      ${choice("只看叶子是不是绿色", "evidence-0", answer === "0")}</div>
-      ${quizFooter(reportVerified ? action("完成委托", "finish-camphor") : action("确认", "check-camphor", !answer))}`,
+    "camphor-question": () => plantExercise("camphor"),
     "camphor-done": () => plantCelebration("香樟已点亮！", "maple"),
-    "maple-done": () => plantCelebration("本轮三种植物已点亮！", "map", "返回主菜单", false),
+    "maple-done": dailySummary,
     maple: () => `${heading("第 3 / 3 种 · 看照片", "认识挪威槭")}
       <div class="panel photo-panel">${photo("contrast", "挪威槭的两片完整叶子")}</div>
       ${spoken("阿浙", "先看看叶片的整体轮廓，像不像一只张开的手？")}
@@ -540,10 +578,7 @@ function render() {
       ${spoken("阿浙", "从叶片中央往外看，叶缘分成几块，末端有明显的**尖角**。")}
       <p class="note"><a href="https://commons.wikimedia.org/wiki/File:Acer_platanoides_leaf.jpg">照片：Gmihail · CC BY-SA 3.0 RS · 局部放大</a></p>
       ${action("开始答题", "maple-question")}`,
-    "maple-question": () => `${quizPrompt("挪威槭 · 核查报告", "挪威槭叶缘有什么线索？")}
-      <div class="group">${choice("像一把圆圆的扇子", "evidence-0", answer === "0")}
-      ${choice("分成几块，有明显尖角", "evidence-1", answer === "1")}</div>
-      ${quizFooter(reportVerified ? action("完成本轮", "finish-maple") : action("确认", "check-maple", !answer))}`,
+    "maple-question": () => plantExercise("maple"),
     observe: () => `${heading("观察台", "认识银杏")}
       <div class="panel photo-panel">${ginkgoPhoto(view)}</div>
       <div class="view-options">${choice("看整棵树", "view-whole", view === "whole")}
@@ -800,32 +835,34 @@ screen.addEventListener("click", (event) => {
       case "camphor-leaf":
         return go("camphor-leaf");
       case "camphor-question":
-        return go("camphor-question");
+      case "maple-question":
+        plantExerciseIndex = 0;
+        return go(key);
       case "check-camphor":
-        if (answer !== "1") {
-          feedback = "绿色叶片很常见。再想想靠近叶柄的位置有什么线索。";
-          break;
-        }
-        reportVerified = true;
-        feedback = "✓ 对。认香樟时，可以先找叶柄附近的三条明显叶脉。";
+      case "check-maple": {
+        const [, , correct, hint] = plantExercises[key.slice(6)][plantExerciseIndex];
+        reportVerified = answer === String(correct);
+        feedback = reportVerified ? `✓ ${hint}` : hint;
         break;
+      }
       case "finish-camphor":
+      case "finish-maple": {
         if (!reportVerified) return;
-        saveRecord({ camphorCompleted: true });
-        return go("camphor-done");
+        const plant = key.slice(7);
+        if (++plantExerciseIndex < plantExercises[plant].length) return go(`${plant}-question`);
+        saveRecord({ [`${plant}Completed`]: true });
+        return go(`${plant}-done`);
+      }
       case "maple":
       case "camphor":
       case "maple-leaf":
-      case "maple-question":
         return go(key);
-      case "check-maple":
-        reportVerified = answer === "1";
-        feedback = reportVerified ? "✓ 认对了，挪威槭的叶缘有明显的尖角。" : "再想想刚才看到的叶缘，末端是尖的还是圆的？";
-        break;
-      case "finish-maple":
-        if (!reportVerified) return;
-        saveRecord({ mapleCompleted: true });
-        return go("maple-done");
+      case "claim-daily-experience":
+        if (stage !== "maple-done") return;
+        if (record.lastExperienceDay !== localDay()) {
+          saveRecord({ lastExperienceDay: localDay(), experience: (Number(record.experience) || 0) + dailyReward });
+        }
+        return go("map");
       case "start":
         if (stage !== "map") return;
         line = 0;
