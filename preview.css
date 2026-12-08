@@ -296,17 +296,20 @@ h1 { font-size: clamp(1.65rem, 7vw, 2.55rem); line-height: 1.2; text-wrap: balan
   .identify-success .player-reaction[data-mood="correct"] .sprite-player { animation: player-reconsider .38s ease-out both; }
 }
 .identify-success .challenge-controls { grid-row: 5; width: 100%; margin-bottom: max(clamp(1.5rem, 5dvh, 3rem), env(safe-area-inset-bottom)); }
-.daily-summary { display: grid; flex: 1; align-content: center; gap: clamp(1rem, 4dvh, 2rem); padding-block: 1rem max(1.75rem, env(safe-area-inset-bottom)); text-align: center; }
+.quiz-mode .screen:has(.daily-summary) { align-content: stretch; }
+.daily-summary { display: grid; grid-template-rows: minmax(0, 5fr) auto minmax(0, 1fr) auto; align-items: center; gap: clamp(.85rem, 2.4dvh, 1.5rem); padding-block: 1rem max(5dvh, env(safe-area-inset-bottom)); text-align: center; }
+.daily-summary > .action { grid-row: 4; }
 .daily-summary-hero { display: grid; justify-items: center; gap: .5rem; }
-.daily-summary-hero .quiz-vivi { width: min(15rem, 55vw, 28dvh); max-width: none; }
+.daily-summary-hero .quiz-vivi { width: min(17rem, 54vw, 30dvh); max-width: none; }
 .daily-summary-hero h1 { color: #e6fa86; }
 .daily-summary-hero p { color: #e6dcf6; }
-.daily-summary-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin: 0; }
+.daily-summary-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.35rem, 3vw, .85rem); width: 89%; margin: 0 auto; }
 .daily-summary-stats > div { --stat-accent: #e6fa86; overflow: hidden; border: 1px solid var(--stat-accent); border-radius: .65rem; background: #30234a; }
 .daily-summary-stats > div:first-child { --stat-accent: #d8c6f5; }
 .daily-summary-stats > div:last-child { --stat-accent: #97e1ee; }
 .daily-summary-stats dt { padding: .3rem .1rem; color: var(--ink); background: var(--stat-accent); font-size: .82rem; font-weight: 700; }
-.daily-summary-stats dd { margin: 0; padding: .65rem .1rem; color: var(--stat-accent); font-size: 1.3rem; font-weight: 800; }
+.daily-summary-stats dd { display: flex; align-items: center; justify-content: center; gap: .3rem; margin: 0; padding: .65rem .1rem; color: var(--stat-accent); font-size: clamp(.95rem, 4vw, 1.3rem); font-weight: 800; }
+.daily-summary-stats svg { flex: none; width: 1em; height: 1em; }
 @media (prefers-reduced-motion: no-preference) {
   .daily-summary-hero { animation: daily-hero-rise .7s ease-out both; }
   .daily-summary-stats > div { animation: daily-stat-pop .28s cubic-bezier(.2,.8,.22,1.2) both; animation-delay: .72s; }

@@ -398,13 +398,16 @@ function plantExercise(plant) {
 function dailySummary() {
   const claimed = record.lastExperienceDay === localDay();
   const experience = Number(record.experience) || 0;
+  const stat = (label, value, icon) => `<div><dt>${label}</dt><dd>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>
+    ${value}</dd></div>`;
   return `<section class="daily-summary">
     <div class="daily-summary-hero"><div class="quiz-vivi">${sprite("vivi", "excited")}</div>
       <h1>今日调查完成！</h1><p>银杏、香樟和挪威槭已收进图鉴。</p></div>
     <dl class="daily-summary-stats">
-      <div><dt>本轮植物</dt><dd>3 株</dd></div>
-      <div><dt>本轮经验</dt><dd>+${claimed ? 0 : dailyReward}</dd></div>
-      <div><dt>累计经验</dt><dd>${experience}</dd></div>
+      ${stat("本轮植物", "3 株", "M12 21v-8M12 15C5 15 3 10 3 6c5 0 9 2 9 9Zm0-2c0-5 4-8 9-8 0 5-3 8-9 8Z")}
+      ${stat("本轮经验", `+${claimed ? 0 : dailyReward}`, "m13 2-9 12h7l-1 8 10-12h-7z")}
+      ${stat("累计经验", experience, "m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z")}
     </dl>
     ${action(claimed ? "返回主菜单" : "领取经验", "claim-daily-experience")}
   </section>`;
