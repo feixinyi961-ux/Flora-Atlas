@@ -83,6 +83,7 @@ h1 { font-size: clamp(1.65rem, 7vw, 2.55rem); line-height: 1.2; text-wrap: balan
 .dialogue-portrait { position: relative; isolation: isolate; display: grid; place-items: center; min-width: 0; min-height: clamp(10rem, 54vw, 16rem); }
 .dialogue-portrait::before { content: ""; position: absolute; inset: .25rem 9% 0; z-index: -1; background: var(--lime); clip-path: polygon(29% 0, 100% 0, 75% 100%, 0 100%); }
 .dialogue-portrait:has(> .sprite-azhe)::before { inset: 18% 23% 13%; }
+.dialogue-portrait:has(> .sprite-asu, > .sprite-ahu)::before { inset: 18% 22% 12%; }
 .dialogue-portrait.boss-portrait::before { content: none; }
 .boss-signal { display: block; width: min(92%, 24rem); height: auto; outline: 1px solid #a48bd3; outline-offset: 4px; border-radius: 8% / 17%; }
 .boss-wave { transform-origin: 50% 51.25%; }
