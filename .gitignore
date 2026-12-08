@@ -1,0 +1,4 @@
+.model-runtime/
+.model-cache/
+.model-source/
+.venv/

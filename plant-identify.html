@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拍照识植物</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #f4f5eb; color: #243822; font: 1rem/1.6 system-ui, sans-serif }
+  main { width: min(100% - 2rem, 38rem); margin: clamp(2rem, 9vw, 6rem) auto }
+  h1 { font-size: clamp(2rem, 7vw, 3.5rem); line-height: 1.1; margin: 0 }
+  form { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0 }
+  label, button { display: inline-block; padding: .65rem 1rem; border: 1px solid #31543a; border-radius: .45rem; background: white; color: inherit; cursor: pointer; font: inherit }
+  label:first-child { background: #31543a; color: white }
+  label:focus-within, button:focus-visible { outline: 3px solid #766025; outline-offset: 3px }
+  input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0 }
+  img { width: 100%; max-height: 26rem; object-fit: contain; background: #e5eadb; border-radius: .5rem }
+  li { margin-block: .4rem }
+  #catalog-search label { background: transparent; border: 0; color: inherit; padding: 0; width: 100% }
+  #catalog-query { flex: 1; min-width: 0; font: inherit; padding: .5rem }
+  #catalog-links { display: flex; flex-wrap: wrap; gap: .75rem }
+</style>
+<script src="plant-identifier.js" defer></script>
+<script src="plant-identify-demo.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>拍照识植物</h1>
+  <p>对准一片清晰的叶子拍摄。花、叶和果实的清晰特写有助于辨认。</p>
+  <form>
+    <label>拍照<input type="file" accept="image/*" capture="environment"></label>
+    <label>选照片<input type="file" accept="image/*"></label>
+    <button type="button" id="sample">试用银杏样片</button>
+  </form>
+  <img id="photo" alt="待比对的植物照片" hidden>
+  <p id="status" role="status">请选择一张照片。照片由本机处理。</p>
+  <ol id="results" aria-label="候选植物"></ol>
+  <section aria-labelledby="catalog-title">
+    <h2 id="catalog-title">查全球植物名录</h2>
+    <form id="catalog-search">
+      <label for="catalog-query">植物中文名或学名</label>
+      <input id="catalog-query" type="search" required maxlength="120">
+      <button type="submit">查询</button>
+    </form>
+    <p id="catalog-status" role="status"></p>
+    <div id="catalog-links" aria-label="其他搜索入口"></div>
+    <ul id="catalog-results"></ul>
+  </section>
+</main>
+</body>
+</html>

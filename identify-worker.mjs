@@ -38,9 +38,9 @@ export default {
       if (result.status === 404) return reply({ matches: [] });
       if (!result.ok) return reply({ error: "upstream" }, 502);
       const { results } = await result.json();
-      const matches = (results || []).slice(0, 3).flatMap(({ species }) => {
+      const matches = (results || []).slice(0, 3).flatMap(({ species, score }) => {
         const scientific = species?.scientificNameWithoutAuthor;
-        return scientific ? [{ scientific, name: species.commonNames?.[0] || scientific, family: species.family?.scientificNameWithoutAuthor || "" }] : [];
+        return scientific ? [{ scientific, name: species.commonNames?.[0] || scientific, family: species.family?.scientificNameWithoutAuthor || "", score: Number.isFinite(score) ? score : null }] : [];
       });
       return reply({ matches });
     } catch {

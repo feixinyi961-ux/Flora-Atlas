@@ -385,35 +385,18 @@ function library() {
 
 async function identifyPlant() {
   if (!plantPhotoFile || plantRequest) return;
-  const endpoint = document.querySelector('meta[name="plant-identify-endpoint"]')?.content;
-  if (!endpoint) {
-    plantPhotoStatus = "照片识别服务尚未启用。你仍可以在植物资料库按名称查阅。";
-    render();
-    return;
-  }
   const request = new AbortController();
   plantRequest = request;
   plantMatches = [];
   plantPhotoStatus = "正在识别照片…";
   render();
   try {
-    const bitmap = await createImageBitmap(plantPhotoFile);
-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const image = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .9));
-    if (!image) throw new Error();
-    const result = await fetch(endpoint, { method: "POST", body: image, signal: request.signal });
-    if (!result.ok) throw new Error();
-    const { matches } = await result.json();
+    const matches = await PlantIdentifier.identify(plantPhotoFile, { signal: request.signal });
     if (plantRequest !== request) return;
     plantMatches = matches.map(match => plantEntries.find(entry => entry.scientific.toLowerCase() === match.scientific.toLowerCase()) || match);
-    plantPhotoStatus = plantMatches.length ? "请对照候选植物的特征确认。" : "这张照片暂未匹配到植物，可以换一张更清晰的照片。";
+    plantPhotoStatus = plantMatches.length ? "这是识别候选，请对照植物特征确认。" : "这张照片暂未匹配到植物，可以换一张更清晰的照片。";
   } catch {
-    if (plantRequest === request) plantPhotoStatus = "暂时无法识别，请稍后重试。";
+    if (plantRequest === request) plantPhotoStatus = "无法完成本地匹配。请通过网页服务打开，或换一张清晰照片。";
   } finally {
     if (plantRequest === request) {
       plantRequest = undefined;
