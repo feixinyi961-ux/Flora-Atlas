@@ -486,9 +486,12 @@ function render() {
     landing: () => dialogue(landing, "浙江公园 · 飞船降落", "去看整株"),
     posture: () => answer === "identify-correct" ? `<div class="identify-success" role="status">
       <div class="identify-confetti" aria-hidden="true">${Array.from({ length: 12 }, (_, index) => `<i style="--angle:${index * 30}deg"></i>`).join("")}</div>
-      ${playerReaction("correct")}<h1>认对了，是银杏！</h1>
-      ${action("继续学习", "continue-ginkgo")}
-      ${choice("返回主菜单", "leave-ginkgo")}</div>` : `<div class="posture-options group">
+      <div class="identify-result" role="status"><h1>认对了，是银杏！</h1></div>
+      ${playerReaction("correct")}
+      <div class="challenge-controls group">
+        ${action("继续学习", "continue-ginkgo")}
+        <button class="challenge-text-action" type="button" data-action="leave-ginkgo">返回主菜单</button>
+      </div></div>` : `<div class="posture-options group">
       ${quizPrompt("整株观察", ["identify", "identify-retry"].includes(answer) ? "这是什么植物？" : "这株植物是——", answer === "identify-retry" ? feedback : answer === "identify" ? "" : "看看整棵树朝哪个方向长。", playerReaction(answer === "direction" ? "correct" : answer === "identify-retry" ? "wrong" : "thinking"))}
       ${tree}
       ${["identify", "identify-retry"].includes(answer)
