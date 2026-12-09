@@ -469,6 +469,7 @@ function render() {
   app.classList.toggle("register-screen", stage === "register" || stage === "intern-pass");
   app.classList.toggle("challenge-screen", challengeOpen);
   const celebration = ["done", "camphor-done", "maple-done"].includes(stage) || (stage === "posture" && answer === "identify-correct");
+  app.classList.toggle("daily-review-screen", stage === "report" && reportMode === "daily" && !bookOpen);
   app.classList.toggle("quiz-mode", (celebration || ["posture", "location", "observe", "detail", "report", "review", "camphor", "camphor-leaf", "camphor-question", "maple", "maple-leaf", "maple-question"].includes(stage)) && !bookOpen);
   detailHeader.hidden = !(challengeOpen || bookOpen || section === "library" || stage === "detail" || Object.hasOwn(lessonBack, stage));
   detailTitle.hidden = !bookOpen;
