@@ -385,9 +385,7 @@ h1 { font-size: clamp(1.65rem, 7vw, 2.55rem); line-height: 1.2; text-wrap: balan
 .maple-detail { overflow: hidden; }
 .maple-detail img { transform: scale(1.65); transform-origin: 72% 24%; }
 .route-heading-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .7rem; font-size: .85rem; }
-.route-review-button { min-height: 2.75rem; padding: .25rem .7rem; border: 1px solid #a38ad5; border-radius: var(--sticker-corners); color: #fff; background: #33264e; font-weight: 850; }
-.route-review-button:hover { background: #483667; }
-.route-review-button:focus-visible, .route-heading .action:focus-visible { outline-color: #fff; }
+.route-review-button { min-height: 2.6rem; padding: .25rem .7rem; border: var(--edge); border-radius: var(--sticker-corners); color: var(--ink); background: var(--lime); font-weight: 850; }
 .specimen { min-height: 11rem; display: grid; place-items: center; background: #edf3d5; }
 .tree { position: relative; width: 9rem; height: 9rem; }
 .tree::before { content: ""; position: absolute; bottom: 0; left: 46%; width: .8rem; height: 74%; background: #806246; border-radius: .5rem; }
@@ -690,8 +688,6 @@ input { min-width: 0; width: 100%; min-height: 3rem; padding: .6rem .8rem; font:
 .orbit-button:not(.orbit-current, .orbit-finished) { width: min(70%, clamp(9.5rem, 46vw, 13rem)); }
 .orbit-finished .stage-plate::before { background: repeating-linear-gradient(135deg, #a5bb47 0 1.3cqw, var(--lime) 1.3cqw 2.2cqw); }
 .orbit-finished .stage-plate::after { background: linear-gradient(166deg, #2a1f46 0 65%, #7952bd 66% 84%, #512b96 85%); }
-.orbit-label { display: grid; justify-items: start; gap: .25rem; position: relative; margin-top: .55rem; padding: .4rem .55rem; border-radius: .5rem; background: #211936; color: #e0d3f5; font-size: .8rem; line-height: 1.45; }
-.orbit-label strong { color: #fff; font-size: .95rem; }
-.orbit-current .orbit-label > span { color: var(--lime); }
+.stage-finish { position: absolute; top: -.7rem; right: -.18rem; color: #ff62b9; font-size: clamp(.85rem, 4vw, 1.15rem); font-style: italic; font-weight: 950; line-height: 1; paint-order: stroke fill; -webkit-text-stroke: 3px #fff1fa; text-shadow: 2px 3px var(--ink); transform: rotate(9deg) skewX(-9deg); }
 .course-dialog .course-block { margin-top: .75rem; color: #f9f4ff; }
 .course-dialog .unit-preview { background: #3b3944; border-color: #817f8d; }
