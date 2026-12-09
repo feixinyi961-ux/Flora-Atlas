@@ -116,12 +116,6 @@ const detailTitle = document.querySelector("#detail-title");
 const lessonBack = { observe: "map", report: "detail", visit: "report", review: "visit", done: "map", refresher: "map", camphor: "map", "camphor-leaf": "camphor", "camphor-question": "camphor-leaf", "camphor-done": "map" };
 Object.assign(lessonBack, { maple: "camphor-done", "maple-leaf": "maple", "maple-question": "maple-leaf" });
 let section = "home";
-let plantPhotoPreview = "";
-let plantPhotoStatus = "";
-let plantPhotoFile;
-let plantMatches = [];
-let selectedPlantMatch = 0;
-let plantRequest;
 const plantEntries = [
   { name: "银杏", aliases: ["白果"], scientific: "Ginkgo biloba", family: "银杏科", form: "落叶乔木", photos: [["ginkgo-whole", "整株"], ["ginkgo-leaf", "扇形叶"]], intro: "银杏入秋后叶子常变成金黄色，可以在公园和街道旁观察它的树冠。", clue: "叶片像展开的小扇子，多条细叶脉从叶柄向外散开。" },
   { name: "香樟", aliases: ["樟", "樟树"], scientific: "Cinnamomum camphora", family: "樟科", form: "常绿乔木", photos: [["camphor-tree", "整株"], ["camphor-leaf", "枝叶"]], intro: "香樟是常绿乔木，平时观察时，可以先看树冠，再走近看叶片。", clue: "在叶柄附近找三条明显的粗线。一条在中间，两条向两侧伸开。" },
@@ -383,28 +377,6 @@ function library() {
       <a href="${sources.index}" target="_blank" rel="noopener">《中国植物志》索引</a></footer>`;
 }
 
-async function identifyPlant() {
-  if (!plantPhotoFile || plantRequest) return;
-  const request = new AbortController();
-  plantRequest = request;
-  plantMatches = [];
-  plantPhotoStatus = "正在识别照片…";
-  render();
-  try {
-    const matches = await PlantIdentifier.identify(plantPhotoFile, { signal: request.signal });
-    if (plantRequest !== request) return;
-    plantMatches = matches.map(match => plantEntries.find(entry => entry.scientific.toLowerCase() === match.scientific.toLowerCase()) || match);
-    plantPhotoStatus = plantMatches.length ? "这是识别候选，请对照植物特征确认。" : "这张照片暂未匹配到植物，可以换一张更清晰的照片。";
-  } catch {
-    if (plantRequest === request) plantPhotoStatus = "无法完成本地匹配。请通过网页服务打开，或换一张清晰照片。";
-  } finally {
-    if (plantRequest === request) {
-      plantRequest = undefined;
-      if (section === "identify") render();
-    }
-  }
-}
-
 function savedMistakes() {
   return Array.isArray(record.missedQuestions)
     ? [...new Set(record.missedQuestions.filter(index => Number.isInteger(index) && Object.hasOwn(reportQuestions, index)))]
@@ -517,25 +489,6 @@ function render() {
   if (section === "library") {
     screen.innerHTML = library();
     addPageNavigation();
-    return;
-  }
-  if (section === "identify" && stage === "map") {
-    screen.innerHTML = `<section class="identify-panel">
-      <h1>拍照识植物</h1>
-      <p>拍清叶片、花或整株，一张照片尽量只拍一种植物。</p>
-      <div class="identify-preview">${plantPhotoPreview ? `<img src="${plantPhotoPreview}" alt="待识别的植物照片">` : "拍照或选图后在这里预览"}</div>
-      <div class="identify-upload">
-        <label class="choice">拍照<input type="file" accept="image/*" capture="environment" data-identify-photo aria-label="拍摄植物照片"></label>
-        <label class="choice">从相册选图<input type="file" accept="image/*" data-identify-photo aria-label="从相册选择植物照片"></label>
-      </div>
-      <p class="note">选图后会自动提交压缩照片用于识别。</p>
-      ${plantPhotoFile && !plantRequest && !plantMatches.length ? action("重试识别", "identify-plant") : ""}
-      <p class="note" role="status">${plantPhotoStatus}</p>
-      ${plantMatches.length ? `<h2>这可能是什么植物？</h2><div class="identify-candidates" role="group" aria-label="识别候选">
-        ${plantMatches.map((plant, index) => choice(safe(plant.name), `plant-match-${index}`, index === selectedPlantMatch)).join("")}</div>
-        ${plantDetail(plantMatches[selectedPlantMatch])}` : ""}
-      <div class="group">${choice("打开植物资料库", "open-library")}</div>
-    </section>`;
     return;
   }
   if (section === "practice" && stage === "map") {
@@ -794,29 +747,6 @@ screen.addEventListener("error", (event) => {
 
 screen.addEventListener("change", async (event) => {
   const input = event.target;
-  if (input.matches("[data-identify-photo]")) {
-    const file = input.files[0];
-    if (!file) return;
-    try {
-      const image = await createImageBitmap(file);
-      image.close();
-      if (!input.isConnected) return;
-      if (plantPhotoPreview) URL.revokeObjectURL(plantPhotoPreview);
-      plantRequest?.abort();
-      plantRequest = undefined;
-      plantPhotoFile = file;
-      plantMatches = [];
-      selectedPlantMatch = 0;
-      plantPhotoPreview = URL.createObjectURL(file);
-      plantPhotoStatus = "";
-      return identifyPlant();
-    } catch {
-      if (!input.isConnected) return;
-      plantPhotoStatus = "无法读取这张照片，请试试 JPG 或 PNG。";
-    }
-    render();
-    return;
-  }
   if (!input.matches("[data-pass-avatar]") || !input.files[0]) return;
   try {
     const image = await createImageBitmap(input.files[0]);
@@ -879,15 +809,6 @@ screen.closest(".app").addEventListener("click", (event) => {
 screen.addEventListener("click", (event) => {
   const control = event.target.closest("[data-action]");
   const key = control?.dataset.action;
-  if (key?.startsWith("plant-match-")) {
-    const index = Number(key.slice(12));
-    if (Object.hasOwn(plantMatches, index)) {
-      selectedPlantMatch = index;
-      render();
-      screen.querySelector(`[data-action="plant-match-${index}"]`)?.focus({ preventScroll: true });
-    }
-    return;
-  }
   if (!key) {
     if (stage === "intern-pass" && record.passActivated && !event.target.closest(".observer-pass, .register-nav")) {
       go("briefing");
@@ -922,8 +843,6 @@ screen.addEventListener("click", (event) => {
     feedback = "";
   } else {
     switch (key) {
-      case "identify-plant":
-        return identifyPlant();
       case "back-to-register":
         return go("register");
       case "start-briefing":

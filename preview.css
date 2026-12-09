@@ -518,26 +518,13 @@ input { min-width: 0; width: 100%; min-height: 3rem; padding: .6rem .8rem; font:
   width: min(100%, 31rem);
   margin-inline: auto;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: .3rem;
-  padding: .35rem .75rem max(.35rem, env(safe-area-inset-bottom));
+  padding: .55rem .75rem max(.55rem, env(safe-area-inset-bottom));
   background: radial-gradient(circle, #8e7bc222 1px, transparent 1.5px) 0 0 / 10px 10px, #201735;
   border-top: 1px solid rgb(255 255 255 / 10%);
 }
 .bottom-tabs button { display: grid; justify-items: center; align-content: center; gap: .2rem; min-height: 3rem; padding: .15rem; background: transparent; color: #aaa1b6; border: 0; font-size: .78rem; line-height: 1.2; font-weight: 700; transition: transform .15s ease; }
-.bottom-tabs .camera-tab { grid-column: 3; grid-row: 1; width: 4.25rem; max-width: 100%; aspect-ratio: 1; justify-self: center; align-self: start; margin-bottom: -1.25rem; translate: 0 calc(-50% - .35rem); border: 3px solid #201735; border-radius: 50%; color: var(--ink); background: #9bf4e3; }
-.bottom-tabs .camera-tab svg { width: 1.95rem; height: 1.95rem; }
-.bottom-tabs .camera-tab[aria-current="page"] { color: var(--ink); background: var(--lime); }
-.identify-panel { display: grid; gap: .85rem; }
-.identify-preview { display: grid; place-items: center; min-height: 9rem; overflow: hidden; border: 2px dashed #866da8; border-radius: .9rem; background: #30234a; color: #f9f2ff; }
-.identify-preview img { width: 100%; max-height: 42dvh; object-fit: contain; }
-.identify-upload { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-.identify-upload label { position: relative; display: grid; place-items: center; text-align: center; cursor: pointer; color: var(--ink); }
-.identify-upload input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
-.identify-candidates { display: flex; gap: .55rem; overflow-x: auto; padding: .15rem .2rem .35rem; }
-.identify-candidates .choice { flex: 0 0 auto; width: auto; color: var(--ink); }
-.identify-candidates .choice[aria-pressed="true"] { color: white; }
-.identify-upload label:focus-within { outline: 3px solid #673ddd; outline-offset: 3px; }
 .plant-entry { display: grid; gap: 1rem; padding: 1.1rem; border: var(--edge); border-radius: .9rem; background: #f5effd; color: var(--ink); }
 .plant-entry header { text-align: center; }
 .plant-entry section { padding-top: .7rem; border-top: 1px solid #d5c7e7; }
