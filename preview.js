@@ -320,54 +320,32 @@ const mapCourse = [...zhejiangCourse,
   { title: "读懂山林的层次", units: [["认识林下草本"], ["辨认山坡灌木"], ["观察林冠乔木"], ["比较林缘与林内"]] },
   { title: "完成浙江植物调查", units: [["辨认相似叶形"], ["比对花果特征"], ["复核观察记录"], ["整理浙江图鉴"]] }
 ];
-const mapAssignments = [
-  { name: "银杏", entry: "observe", completion: "completed", checkpoints: ["observe", "visit"] },
-  { name: "香樟", entry: "camphor", completion: "camphorCompleted", checkpoints: ["camphor", "camphor-leaf", "camphor-question"] },
-  { name: "挪威槭", entry: "maple", completion: "mapleCompleted", checkpoints: ["maple", "maple-leaf", "maple-question"] }
-];
-const nextMapAssignment = () => stagePreview ? undefined : mapAssignments.find(({ completion }) => !record[completion]);
+const currentBlock = stagePreview ? 1 : 0;
 
 function routeMap() {
   const completed = Boolean(record.completed);
-  const assignment = nextMapAssignment();
-  const label = assignment && (record.lessonCheckpoint?.entry === assignment.entry
-    ? `继续${assignment.name}委托` : `开始观察${assignment.name}`);
   return `<div class="route-heading">
       ${heading("地球实习 · 浙江省", "浙江调查地图")}
       <p>${stagePreview ? "进度演示 · 第 2 阶段" : completed ? "等级 1 · 浙江观察员" : "等级 0 · 见习调查员"}</p>
       <div class="route-heading-actions"><p>观察入门 ✓ · 已点亮 ${stagePreview ? zhejiangCourse[0].units.reduce((total, unit) => total + unit.length - 1, 0) : collectedCount()} 株植物</p>
-      ${completed && assignment ? '<button type="button" class="route-review-button" data-action="open-practice">复习已学植物</button>' : ""}</div>
-      ${assignment ? action(label, "current-assignment") : ""}
+      ${completed && !stagePreview ? '<button type="button" class="route-review-button" data-action="open-practice">去复习</button>' : ""}</div>
     </div>${notice()}
     ${!stagePreview && dailyReviewDue() ? `<div class="group review-call">${spoken("阿苏", "昨天那把扇子还记得不？来，我考你几题。", "excited")}
-      <button type="button" class="route-review-button" data-action="daily-review">和阿苏一起温故</button></div>` : ""}
+      ${action("和阿苏一起温故", "daily-review")}</div>` : ""}
     <div class="course-map" aria-label="浙江省植物学习路线">
-      ${mapCourse.map((block, blockIndex) => {
-        const current = blockIndex === 0 && assignment;
-        const review = blockIndex === 0 && !stagePreview && !assignment;
-        const previewFinished = blockIndex === 0 && stagePreview;
-        const status = current ? `当前委托 · ${assignment.name}`
-          : review ? "可复习 · 垂柳委托暂未开放"
-          : previewFinished ? "演示进度 · 已完成"
-          : blockIndex === 1 ? "待开放 · 城市委托全部完成且本板块上线后开放"
-          : `待开放 · 上一板块完成且本板块上线后开放`;
-        return `<section class="course-orbit">
-        <div class="orbit-button ${current ? "orbit-current" : review || previewFinished ? "orbit-finished" : ""}">
+      ${mapCourse.map((block, blockIndex) => `<section class="course-orbit">
+        <button class="orbit-button ${blockIndex === currentBlock ? "orbit-current" : blockIndex < currentBlock ? "orbit-finished" : ""}" data-action="block-${blockIndex}" aria-label="板块 ${blockIndex + 1}，${block.title}，${blockIndex === 0 && !stagePreview ? "进入学习" : blockIndex < currentBlock ? "已完成" : "待开放"}">
           <span class="stage-stack" aria-hidden="true">
           <span class="stage-plate">
             <span class="stage-number">${String(blockIndex + 1).padStart(2, "0")}</span>
+            ${blockIndex < currentBlock ? '<span class="stage-finish">FINISH</span>' : ""}
           </span>
           <span class="stage-progress">
-            ${block.units.map((_, unitIndex) => `<span class="${previewFinished || (blockIndex === 0 && unitIndex === 0) ? "stage-progress-current" : ""}"></span>`).join("")}
+            ${block.units.map((_, unitIndex) => `<span class="${blockIndex < currentBlock || (blockIndex === currentBlock && unitIndex === (!stagePreview && record.camphorCompleted ? 1 : 0)) || (!stagePreview && blockIndex === 0 && unitIndex === 0) ? "stage-progress-current" : ""}"></span>`).join("")}
           </span>
           </span>
-          <span class="orbit-label"><strong>${block.title}</strong>
-            <span>${status}</span>
-            ${review ? '<button type="button" class="route-review-button" data-action="open-practice">复习已学植物</button>' : ""}
-          </span>
-        </div>
-      </section>`;
-      }).join("")}
+        </button>
+      </section>`).join("")}
     </div>`;
 }
 
@@ -685,10 +663,6 @@ function addPageNavigation() {
 }
 
 function go(next) {
-  const assignment = section === "home" ? nextMapAssignment() : undefined;
-  if (assignment?.checkpoints.includes(next)) {
-    saveRecord({ lessonCheckpoint: { entry: assignment.entry, stage: next, exercise: plantExerciseIndex } });
-  }
   stage = next;
   reportVerified = false;
   answer = "";
@@ -847,18 +821,20 @@ screen.addEventListener("click", (event) => {
     screen.querySelector(`[data-action="${key}"]`).focus({ preventScroll: true });
     return;
   }
-  if (key === "current-assignment") {
-    const assignment = nextMapAssignment();
-    if (!assignment) return;
-    const checkpoint = record.lessonCheckpoint;
-    const resume = checkpoint?.entry === assignment.entry && assignment.checkpoints.includes(checkpoint.stage);
-    const exercises = plantExercises[assignment.entry];
-    plantExerciseIndex = resume && Number.isInteger(checkpoint.exercise)
-      && checkpoint.exercise >= 0 && checkpoint.exercise < exercises?.length ? checkpoint.exercise : 0;
-    line = 0;
-    reviewMistake = false;
-    view = "whole";
-    return go(resume ? checkpoint.stage : assignment.entry);
+  if (key.startsWith("block-")) {
+    const index = Number(key.slice(6));
+    if (index === 0 && !stagePreview && !record.completed) {
+      line = 0;
+      reviewMistake = false;
+      view = "whole";
+      return go("observe");
+    }
+    if (index === 0 && !stagePreview && !record.camphorCompleted) return go("camphor");
+    if (index === 0 && !stagePreview && !record.mapleCompleted) return go("maple");
+    feedback = index === 0 && !stagePreview ? "下一课「垂柳」暂未开放。" : "这一阶段的下一课暂未开放。";
+    render();
+    screen.querySelector(`[data-action="${key}"]`)?.focus({ preventScroll: true });
+    return;
   } else if (key.startsWith("view-")) {
     view = key.slice(5);
   } else if (key.startsWith("evidence-") || key.startsWith("review-")) {
