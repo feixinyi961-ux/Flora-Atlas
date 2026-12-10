@@ -23,7 +23,8 @@ function saveRecord(update) {
 let record = loadRecord();
 const restartTraining = new URLSearchParams(window.location.search).has("training");
 const stagePreview = !restartTraining && new URLSearchParams(window.location.search).get("preview") === "stage2";
-let stage = (record.trained && !restartTraining) || stagePreview ? "map" : "register";
+const guidePreview = ["guide", "library"].some(key => new URLSearchParams(window.location.search).has(key));
+let stage = (record.trained && !restartTraining) || stagePreview || guidePreview ? "map" : "register";
 let alias = typeof record.alias === "string" ? record.alias : "";
 let line = 0;
 
@@ -115,20 +116,17 @@ const detailHeader = document.querySelector("#detail-header");
 const detailTitle = document.querySelector("#detail-title");
 const lessonBack = { observe: "map", report: "detail", visit: "report", review: "visit", done: "map", refresher: "map", camphor: "map", "camphor-leaf": "camphor", "camphor-question": "camphor-leaf", "camphor-done": "map" };
 Object.assign(lessonBack, { maple: "camphor-done", "maple-leaf": "maple", "maple-question": "maple-leaf" });
-let section = "home";
-const plantEntries = [
-  { name: "银杏", aliases: ["白果"], scientific: "Ginkgo biloba", family: "银杏科", form: "落叶乔木", photos: [["ginkgo-whole", "整株"], ["ginkgo-leaf", "扇形叶"]], intro: "银杏入秋后叶子常变成金黄色，可以在公园和街道旁观察它的树冠。", clue: "叶片像展开的小扇子，多条细叶脉从叶柄向外散开。" },
-  { name: "香樟", aliases: ["樟", "樟树"], scientific: "Cinnamomum camphora", family: "樟科", form: "常绿乔木", photos: [["camphor-tree", "整株"], ["camphor-leaf", "枝叶"]], intro: "香樟是常绿乔木，平时观察时，可以先看树冠，再走近看叶片。", clue: "在叶柄附近找三条明显的粗线。一条在中间，两条向两侧伸开。" },
-  { name: "挪威槭", aliases: ["挪威枫"], scientific: "Acer platanoides", family: "无患子科", form: "落叶乔木", photos: [["contrast", "叶片"]], intro: "挪威槭可以用来和银杏比较叶形。把叶片摊平，先看整体轮廓。", clue: "叶片像张开的手，叶缘分成几块，末端有明显尖角。" }
-];
-let searchTerm = "";
+let section = guidePreview ? "book" : "home";
 let guideQuery = "";
 let guidePlant = "ginkgo";
+let guideDetailPlant;
+let guideScrollTop = 0;
 let guideCategory = "all";
-const guideCategories = { all: "全部", tree: "乔木", shrub: "灌木", herb: "草本" };
-const matchesGuide = (plant) => (guideCategory === "all" || guideCategory === "tree")
-  && (plant === "maple" ? ["挪威槭", "乔木", "无患子科", "acer platanoides"] : plant === "camphor" ? ["香樟", "乔木", "樟科", "cinnamomum camphora"] : ["银杏", "乔木", "裸子植物", "银杏科", "ginkgo biloba"])
-    .some(name => name.includes(guideQuery.toLowerCase()));
+const guideCategories = { all: "全部", tree: "乔木", shrub: "灌木", vine: "藤本", herb: "草本" };
+const matchesGuide = (plant) => guideQuery
+  ? (plant === "maple" ? ["挪威槭", "挪威枫", "acer platanoides"] : plant === "camphor" ? ["香樟", "樟树", "cinnamomum camphora"] : ["银杏", "白果", "ginkgo biloba"])
+    .some(name => name.includes(guideQuery.toLowerCase()))
+  : guideCategory === "all" || guideCategory === "tree";
 const collectedCount = () => [record.collected, record.camphorCompleted, record.mapleCompleted].filter(Boolean).length;
 const tabs = document.querySelector("#tabs");
 const sources = {
@@ -165,8 +163,8 @@ const dialogueSentences = (turns) => turns.flatMap(([speaker, mood, text]) =>
   text.match(/[^。！？]+[。！？]*[”’」』]*/g).map(sentence => [speaker, mood, sentence.trim()]));
 
 const briefing = dialogueSentences([
-  ["vivi", "neutral", "**登记确认**。vivi，外星观测局第 **404 号扫描机器人**。请调查员 {{user}} 不要在我说话时拆我天线。"],
-  ["Boss", "▣", "见习调查员 {{user}}。实习首站地点：**地球，中国，浙江**。跟着 vivi 落地，**纠正它对地球植物的误判**。每认对一株，就修正一份报告，**收集一张图鉴**。观测局不看形容词，只看**客观证据**。"],
+  ["vivi", "neutral", "**登记确认**。vivi，外星观测局第 **404 号扫描机器人**。请观察员 {{user}} 不要在我说话时拆我天线。"],
+  ["Boss", "▣", "见习观察员 {{user}}。实习首站地点：**地球，中国，浙江**。跟着 vivi 落地，**纠正它对地球植物的误判**。每认对一株，就修正一份报告，**收集一张图鉴**。观测局不看形容词，只看**客观证据**。"],
   ["vivi", "uneasy", "保证完成任务！数据库 0.3 版，准确率高达——呃，这个数字先不念。"],
   ["Boss", "▣", "就是因为你不念，才派你去。第一份委托马上发。别让 vivi 替你看，也别让阿浙替你想。要有自己的判断。"]
 ]);
@@ -191,6 +189,7 @@ const ginkgoPhotos = {
 let view = "whole";
 const photo = (key, alt, className = "") =>
   `<img loading="lazy" decoding="async" class="plant-photo ${className}" src="assets/${key}.webp" alt="${alt}">`;
+const mapleWholePhoto = () => photo("maple-tree", "秋天的挪威槭整株");
 function camphorCredits() {
   return `<details class="note lesson-credits"><summary>照片来源与许可</summary>
     <p><a href="https://commons.wikimedia.org/wiki/File:Cinnamomum_camphora_(Camphor_Tree)_(32109153283).jpg">整株照片：Leonora (Ellie) Enking</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a><br>
@@ -213,12 +212,57 @@ const ginkgoSeasonal = `<div class="group plant-notes">
   </div>
   <p class="note"><a href="${sources.ginkgoPhotos}" target="_blank" rel="noopener">在 PPBC 查看银杏的枝叶、种子等实拍</a> · <a href="${sources.ginkgoFlora}" target="_blank" rel="noopener">《中国植物志》银杏条目</a></p>
 </div>`;
+const fieldGuideDetails = {
+  camphor: {
+    cards: [
+      ["camphor-leaf", "叶片", "从叶柄附近看起，找一条中脉和向两侧分开的两条较长叶脉。", "香樟叶片和叶柄附近的三条明显叶脉"],
+      ["camphor-tree", "整株", "先退远看树冠的轮廓，再顺着主干看大枝从哪里分开。", "香樟的整株和树冠"],
+      ["camphor-fruit", "果实", "看看枝头小果子的颜色，再找一找果实下方托住它的小杯状结构。", "香樟枝头的小果实"],
+      ["camphor-flowers", "花", "从枝头找一簇簇小花，比较一朵花和整簇花的大小。", "香樟枝头的小花和叶片"]
+    ],
+    credits: [
+      ["Cinnamomum_camphora_(Camphor_Tree)_(32109153283).jpg", "整株", "Leonora (Ellie) Enking", "CC BY-SA 2.0", "by-sa/2.0"],
+      ["Starr_010515-0115_Cinnamomum_camphora.jpg", "叶片", "Forest & Kim Starr", "CC BY 3.0", "by/3.0"],
+      ["Cinamommum_camphora_fruit.JPG", "果实", "B.navez", "CC BY-SA 3.0", "by-sa/3.0"],
+      ["Starr-180406-0741-Cinnamomum_camphora-flowers_leaves-DOFAW_Arboretum_Hilo-Hawaii_(26498111347).jpg", "花", "Forest & Kim Starr", "CC BY 3.0 US", "by/3.0/us"]
+    ]
+  },
+  maple: {
+    cards: [
+      ["contrast", "叶片", "把叶片想成张开的手，沿轮廓数一数明显的裂片，再看裂片尖端。", "挪威槭有尖裂片的叶片"],
+      ["maple-tree", "秋天的整株", "先看整棵树的轮廓，再把视线移到枝头，对比不同位置叶子的颜色。", "秋天叶片变黄的挪威槭整株"],
+      ["maple-fruit", "成对的翅果", "找两片从同一处向外伸出的薄翅，比较它们张开的角度。", "挪威槭枝头成对张开的翅果"],
+      ["maple-flowers", "花簇", "找枝端成簇的小花，再顺着花梗辨认一朵朵小花。", "挪威槭枝端的花簇"]
+    ],
+    credits: [
+      ["Acer_platanoides_leaf.jpg", "叶片", "Gmihail", "CC BY-SA 3.0 RS", "by-sa/3.0/rs"],
+      ["Acer_platanoides_in_autumn.jpg", "整株", "Tiia Monto", "CC BY-SA 3.0", "by-sa/3.0"],
+      ["Acer_platanoides_fruit_(Ab_plant_146).jpg", "翅果", "Butko", "CC BY 2.5", "by/2.5"],
+      ["Acer_platanoides_-_flowers.jpg", "花簇", "Kruczy89", "CC BY-SA 3.0", "by-sa/3.0"]
+    ]
+  }
+};
 const safe = (value) => value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+function fieldGuideGallery(plant) {
+  const { cards, credits } = fieldGuideDetails[plant];
+  return `<div class="guide-gallery">
+    <div class="pair field-guide-photos">
+      ${cards.map(([key, title, description, alt]) => `<figure>${photo(key, alt)}<figcaption><strong>${title}</strong><br>${description}</figcaption></figure>`).join("")}
+    </div>
+    ${guidePhotoCredits(credits)}
+  </div>`;
+}
+function guidePhotoCredits(credits) {
+  return `<details class="note lesson-credits"><summary>照片来源与许可</summary>
+    <p>${credits.map(([file, label, author, license, licensePath]) => `<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}">${label}：${safe(author)}</a> · <a href="https://creativecommons.org/licenses/${licensePath}/">${license}</a>`).join("<br>")}</p>
+  </details>`;
+}
 const action = (label, key, disabled = false) =>
   `<button class="action" data-action="${key}" ${disabled ? "disabled" : ""}>${label}</button>`;
 const choice = (label, key, pressed = false) =>
   `<button class="choice" data-action="${key}" aria-pressed="${pressed}">${label}</button>`;
 const heading = (section, title) => `<p class="kicker">${section}</p><h1>${title}</h1>`;
+const tabHeading = (title, controls = "") => `<header class="tab-heading"><h1>${title}</h1>${controls}</header>`;
 const dialoguePortraits = { vivi: "vivi", "阿浙": "azhe", "阿苏": "asu", "阿沪": "ahu" };
 const sprite = (speaker, expression) => `<span class="dialogue-sprite sprite-${dialoguePortraits[speaker]}" data-expression="${expression}" aria-hidden="true"></span>`;
 const dialogueText = (text) => safe(text).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
@@ -326,7 +370,7 @@ function routeMap() {
   const completed = Boolean(record.completed);
   return `<div class="route-heading">
       ${heading("地球实习 · 浙江省", "浙江调查地图")}
-      <p>${stagePreview ? "进度演示 · 第 2 阶段" : completed ? "等级 1 · 浙江观察员" : "等级 0 · 见习调查员"}</p>
+      <p>${stagePreview ? "进度演示 · 第 2 阶段" : completed ? "等级 1 · 浙江观察员" : "等级 0 · 见习观察员"}</p>
       <div class="route-heading-actions"><p>观察入门 ✓ · 已点亮 ${stagePreview ? zhejiangCourse[0].units.reduce((total, unit) => total + unit.length - 1, 0) : collectedCount()} 株植物</p>
       ${completed && !stagePreview ? '<button type="button" class="route-review-button" data-action="open-practice">去复习</button>' : ""}</div>
     </div>${notice()}
@@ -349,32 +393,85 @@ function routeMap() {
     </div>`;
 }
 
-function plantDetail(entry) {
-  const keyword = encodeURIComponent(entry.name);
-  return `<article class="plant-entry">
-    <header><h2>${safe(entry.name)}</h2><i>${safe(entry.scientific)}</i></header>
-    ${entry.photos?.length ? `<div class="plant-entry-photos">${entry.photos.map(([file, label]) => `<figure><img class="plant-photo" loading="lazy" decoding="async" src="assets/${file}.webp" alt="${safe(entry.name + label)}"><figcaption>${safe(label)}</figcaption></figure>`).join("")}</div>` : ""}
-    ${entry.intro ? `<section><h3>植物简介</h3><p>${safe(entry.intro)}</p></section><section><h3>辨认线索</h3><p>${safe(entry.clue)}</p></section>` : ""}
-    <section><h3>植物小百科</h3><dl><div><dt>学名</dt><dd>${safe(entry.scientific)}</dd></div>
-      ${entry.family ? `<div><dt>科属</dt><dd>${safe(entry.family)}</dd></div>` : ""}
-      ${entry.form ? `<div><dt>生活型</dt><dd>${safe(entry.form)}</dd></div>` : ""}</dl></section>
-    <footer><a href="https://ppbc.iplant.cn/list21?keyword=${keyword}" target="_blank" rel="noopener">PPBC 植物图片</a>
-      <a href="https://www.iplant.cn/info/${keyword}" target="_blank" rel="noopener">植物智百科</a>
-      ${entry.name === "香樟" ? camphorCredits() : entry.name === "挪威槭" ? '<a href="https://commons.wikimedia.org/wiki/File:Acer_platanoides_leaf.jpg">叶片照片：Gmihail · CC BY-SA 3.0 RS</a>' : ""}</footer>
-  </article>`;
+const guideEntries = {
+  ginkgo: { name: "银杏", scientific: "Ginkgo biloba", family: "银杏科 · 银杏属", form: "落叶乔木",
+    photos: [["ginkgo-whole", "整株"], ["ginkgo-leaf", "叶片"]],
+    intro: "银杏入秋后叶子常变成金黄色，可以在公园和街道旁观察它的树冠。",
+    clue: "叶片像展开的小扇子，多条细叶脉从叶柄向外散开。" },
+  camphor: { name: "香樟", scientific: "Cinnamomum camphora", family: "樟科 · 樟属", form: "常绿乔木",
+    photos: [["camphor-whole", "整株"], ["camphor-leaf", "枝叶"]],
+    intro: "香樟是常绿乔木，平时观察时，可以先看树冠，再走近看叶片。",
+    clue: "在叶柄附近找三条明显的粗线。一条在中间，两条向两侧伸开。" },
+  maple: { name: "挪威槭", scientific: "Acer platanoides", family: "无患子科 · 槭属", form: "落叶乔木",
+    photos: [["maple-tree", "整株"], ["contrast", "叶片"]],
+    intro: "挪威槭是落叶乔木，可以把它的叶片和银杏放在一起比较，先看整体轮廓。",
+    clue: "叶片像张开的手，叶缘分成几块，末端有明显尖角。" }
+};
+
+function guideCover(plant) {
+  const { name, photos: [[file]] } = guideEntries[plant];
+  return photo(file, name + "整株");
 }
 
-function library() {
-  const query = searchTerm.toLowerCase();
-  const matches = query ? plantEntries.filter(entry => [entry.name, entry.scientific, ...entry.aliases].some(name => name.toLowerCase().includes(query))) : [];
-  return `${heading("植物资料", "植物库")}
-    <form class="group" data-search><label for="plant-query">按植物名称查找</label>
-    <input id="plant-query" name="plant" type="search" maxlength="60" required placeholder="例如：银杏" value="${safe(searchTerm)}">
-    <button class="action" type="submit">查找植物</button></form>
-    ${matches.map(plantDetail).join("")}
-    ${query && !matches.length ? '<p role="status">站内图鉴暂未收录该植物。可以试试中文名、别名或学名。</p>' : ""}
-    <footer class="plant-library-sources"><a href="${sources.ppbc}" target="_blank" rel="noopener">PPBC 图库</a>
-      <a href="${sources.index}" target="_blank" rel="noopener">《中国植物志》索引</a></footer>`;
+const collectedBadge = '<span class="collected-badge" role="img" aria-label="已收录"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg></span>';
+const lockedPlantCover = `<span class="profile-data-missing" aria-hidden="true">
+  <svg viewBox="0 0 80 96"><path d="M35 88V66C20 72 7 63 8 51c0-8 4-13 10-16C14 20 25 8 39 9c12-3 23 5 25 16 9 4 13 13 10 22 2 14-10 23-24 20v21z"/></svg>
+  <span>?</span>
+</span>`;
+
+function guideDetail(plant) {
+  const { name, scientific, photos, intro, clue, family, form } = guideEntries[plant];
+  const credits = plant === "camphor"
+    ? [["Cinnamomum_Camphora.jpg", "整株（缩放）", "Gzzz", "CC BY-SA 4.0", "by-sa/4.0"], fieldGuideDetails.camphor.credits[1]]
+    : fieldGuideDetails[plant]?.credits.slice(0, 2);
+  return `<article class="plant-entry">
+    <header><h2 tabindex="-1">${name}</h2><i>${scientific}</i></header>
+    <div class="plant-entry-photos">${photos.map(([file, label]) => `<figure>${photo(file, name + label)}<figcaption>${label}</figcaption></figure>`).join("")}</div>
+    <section><h3>植物简介</h3><p>${intro}</p></section>
+    <section><h3>辨认线索</h3><p>${clue}</p></section>
+    <section><h3>植物小百科</h3><dl><div><dt>学名</dt><dd>${scientific}</dd></div><div><dt>科属</dt><dd>${family}</dd></div><div><dt>生活型</dt><dd>${form}</dd></div></dl></section>
+    <footer><a href="https://ppbc.iplant.cn/list21?keyword=${encodeURIComponent(name)}" target="_blank" rel="noopener">PPBC 植物图片</a>
+      <a href="https://www.iplant.cn/info/${encodeURIComponent(scientific)}?t=z" target="_blank" rel="noopener">植物智 · 中国植物志</a>
+      ${credits ? guidePhotoCredits(credits) : '<small>照片由项目提供</small>'}
+    </footer></article>`;
+}
+
+function guideResults() {
+  const guideCards = [record.collected && "ginkgo", record.camphorCompleted && "camphor", record.mapleCompleted && "maple"].filter(Boolean);
+  const visibleCards = guideCards.filter(matchesGuide);
+  const featured = guideQuery ? visibleCards[0] : guideCards.includes(guidePlant) ? guidePlant : guideCards[0];
+  if (guideQuery && !featured) {
+    return spoken("vivi", "滴——本地数据库暂无该物种记录。请前往浙江地图寻找并扫描。");
+  }
+  const showCamphor = featured === "camphor";
+  const showMaple = featured === "maple";
+  const plantName = plant => guideEntries[plant]?.name;
+  const species = plantName(featured);
+  return `${featured ? `<section class="guide-feature" aria-labelledby="guide-feature-title">
+        <div class="guide-feature-preview">
+        <figure class="guide-card guide-large"><span class="guide-cover">${guideCover(featured)}</span><figcaption>${species}</figcaption></figure>
+        <div class="guide-summary"><div class="guide-summary-heading">
+          <h2 id="guide-feature-title" tabindex="-1">${species}</h2>
+          <span class="guide-detail-label" aria-hidden="true">查看详情 ›</span>
+        </div>
+          <p class="guide-english-name" lang="en">${showMaple ? "Norway maple" : showCamphor ? "Camphor tree" : "Ginkgo"}</p>
+          <p class="guide-categories"><span>乔木</span><span>${showMaple ? "无患子科" : showCamphor ? "樟科" : "裸子植物"}</span></p>
+          <div class="guide-trait"><strong>辨认线索</strong><p>${showMaple ? "叶子像张开的手，叶缘分成几块，有明显尖角。" : showCamphor ? "看叶柄附近：一条粗线在中间，两条较长的线向两侧分开。" : "看叶片：像展开的扇子，细线从叶柄向外散开。"}</p></div>
+          <p class="guide-observation"><strong>拓展观察</strong><br>${showMaple ? "退远几步看整棵树，记下树冠的轮廓。" : showCamphor ? "近看树干，找找树皮纹路最明显的位置。" : "沿枝条看一看，找找叶柄是从哪里长出来的。"}</p>
+          <p class="note guide-taxonomy">${showMaple ? "无患子科 · Acer platanoides" : showCamphor ? "樟科 · Cinnamomum camphora" : "银杏科 · Ginkgo biloba"}</p>
+        </div>
+        <button type="button" class="guide-feature-open" data-action="open-guide-detail" data-plant="${featured}" aria-label="查看${species}详情"></button>
+        </div>
+        <details class="guide-more"><summary>更多特征与照片</summary>${showMaple || showCamphor ? fieldGuideGallery(showMaple ? "maple" : "camphor") : `<div class="guide-gallery">${ginkgoParts}${ginkgoSeasonal}</div>`}</details>
+      </section>` : ""}
+      ${guideQuery ? "" : `<div class="guide-filters" role="group" aria-label="植物类别">
+        ${Object.entries(guideCategories).map(([key, label]) => choice(label, `guide-filter-${key}`, guideCategory === key)).join("")}
+      </div>
+      ${guideCards.length ? `<p id="guide-empty" role="status" ${visibleCards.length ? "hidden" : ""}>没有找到符合条件的植物。</p>
+      <div class="guide-grid">${visibleCards.map(plant => `<button class="guide-card" type="button" aria-pressed="${plant === featured}" data-action="select-${plant}">
+        <span class="guide-cover">${guideCover(plant)}${collectedBadge}</span>
+        <strong>${plantName(plant)} <small>乔木</small></strong>
+      </button>`).join("")}</div>` : "<p>完成植物委托后，图鉴会在这里点亮。</p>"} `}`;
 }
 
 function savedMistakes() {
@@ -385,13 +482,17 @@ function savedMistakes() {
 
 function practicePage() {
   const mistakes = savedMistakes();
-  return `${heading("vivi 复习报告", "再认一次")}
+  return `${tabHeading("特训")}
     ${dailyReviewDue() ? action("和阿苏一起温故", "daily-review") : ""}
-    <div class="bubble group"><strong>换图挑战</strong><p>换一张没见过的植物照片，试试还能不能认出来。</p>
-    ${choice("开始换图挑战", "photo-practice")}</div>
-    <div class="bubble group"><strong>错题本 · ${mistakes.length} 道</strong>
-    <p>${mistakes.length ? "vivi 已整理出你答错过的题。重新核查一遍吧。" : "目前没有错题。可以打开 vivi 的报告再练一轮。"}</p>
-    ${choice(mistakes.length ? "重练错题" : "复习报告", "report-practice")}</div>`;
+    <section class="practice-task">
+      <h2>换图挑战</h2><p>用没见过的照片，再认一次学过的植物。</p>
+      ${action("开始换图挑战", "photo-practice")}
+    </section>
+    <section class="practice-task">
+      <div class="practice-task-heading"><h2>错题本</h2><span>${mistakes.length} 道</span></div>
+      <p>${mistakes.length ? "vivi 已整理好答错的题，重新核查一遍吧。" : "目前没有错题，可以打开 vivi 的报告再练一轮。"}</p>
+      ${choice(mistakes.length ? "重练错题" : "复习报告", "report-practice")}
+    </section>`;
 }
 
 function plantCelebration(title, next, label = "继续学习", showMenu = true) {
@@ -443,12 +544,12 @@ function render() {
   const celebration = ["done", "camphor-done", "maple-done"].includes(stage) || (stage === "posture" && answer === "identify-correct");
   app.classList.toggle("daily-review-screen", stage === "report" && reportMode === "daily" && !bookOpen);
   app.classList.toggle("quiz-mode", (celebration || ["posture", "location", "observe", "detail", "report", "review", "camphor", "camphor-leaf", "camphor-question", "maple", "maple-leaf", "maple-question"].includes(stage)) && !bookOpen);
-  detailHeader.hidden = !(challengeOpen || bookOpen || section === "library" || stage === "detail" || Object.hasOwn(lessonBack, stage));
+  detailHeader.hidden = !(challengeOpen || bookOpen || guideDetailPlant || stage === "detail" || Object.hasOwn(lessonBack, stage));
   detailTitle.hidden = !bookOpen;
-  const showTabs = Boolean((record.trained || record.completed) && stage === "map" && !bookOpen && section !== "library");
+  const showTabs = Boolean((record.trained || record.completed) && stage === "map" && !bookOpen && !guideDetailPlant);
   tabs.hidden = !showTabs;
   for (const button of tabs.querySelectorAll("button")) {
-    if (button.dataset.tab === (bookOpen || section === "library" ? "book" : section)) {
+    if (button.dataset.tab === (bookOpen ? "book" : section)) {
       button.setAttribute("aria-current", "page");
     } else {
       button.removeAttribute("aria-current");
@@ -486,63 +587,67 @@ function render() {
     addPageNavigation();
     return;
   }
-  if (section === "library") {
-    screen.innerHTML = library();
-    addPageNavigation();
-    return;
-  }
   if (section === "practice" && stage === "map") {
     screen.innerHTML = practicePage();
     return;
   }
   if (section === "book") {
-    const showCamphor = guidePlant === "camphor" && record.camphorCompleted;
-    const showMaple = guidePlant === "maple" && record.mapleCompleted;
-    const plantName = (plant) => ({ maple: "挪威槭", camphor: "香樟", ginkgo: "银杏" })[plant];
-    const plantCover = (plant) => plant === "maple" ? photo("contrast", "挪威槭叶片") : plant === "camphor" ? photo("camphor-tree", "香樟整株") : ginkgoPhoto("whole");
-    const species = plantName(showMaple ? "maple" : showCamphor ? "camphor" : "ginkgo");
-    const guideCards = [record.collected && "ginkgo", record.camphorCompleted && "camphor", record.mapleCompleted && "maple"].filter(Boolean);
-    screen.innerHTML = `<div class="guide-masthead">
-      <h1>植物图鉴</h1>
-      <div class="guide-search">
+    if (guideDetailPlant) {
+      screen.innerHTML = guideDetail(guideDetailPlant);
+      return;
+    }
+    screen.innerHTML = `${tabHeading("植物图鉴", `<div class="guide-search">
         <input id="guide-query" type="search" aria-label="检索已点亮植物" placeholder="搜索植物" value="${safe(guideQuery)}">
-        <p class="note">已点亮 ${collectedCount()} 株</p>
-      </div>
-      </div>
-      ${record.collected ? `<section class="guide-feature" aria-labelledby="guide-feature-title">
-        <figure class="guide-card guide-large"><span class="guide-cover">${plantCover(showMaple ? "maple" : showCamphor ? "camphor" : "ginkgo")}</span><figcaption>${species}</figcaption></figure>
-        <div class="guide-summary"><h2 id="guide-feature-title" tabindex="-1">${species}</h2>
-          <p class="guide-categories"><span>乔木</span><span>${showMaple ? "无患子科" : showCamphor ? "樟科" : "裸子植物"}</span></p>
-          <div class="guide-trait"><strong>辨认线索</strong><p>${showMaple ? "叶子像张开的手，叶缘分成几块，有明显尖角。" : showCamphor ? "看叶柄附近：一条粗线在中间，两条较长的线向两侧分开。" : "看叶片：像展开的扇子，细线从叶柄向外散开。"}</p></div>
-          <p class="note">${showMaple ? "Acer platanoides" : showCamphor ? "樟科 · Cinnamomum camphora" : "银杏科 · Ginkgo biloba"}</p>
-        </div>
-        <details class="guide-more"><summary>更多特征与照片</summary>${showMaple ? '<a href="https://commons.wikimedia.org/wiki/File:Acer_platanoides_leaf.jpg">叶片照片：Gmihail · CC BY-SA 3.0 RS</a>' : showCamphor ? `<div class="panel photo-panel">${photo("camphor-leaf", "香樟叶片实拍")}</div>${camphorCredits()}` : ginkgoParts + ginkgoSeasonal}</details>
-      </section>` : ""}
-      <div class="guide-filters" role="group" aria-label="植物类别">
-        ${Object.entries(guideCategories).map(([key, label]) => choice(label, `guide-filter-${key}`, guideCategory === key)).join("")}
-      </div>
-      ${guideCards.length ? `<p id="guide-empty" role="status" ${guideCards.some(matchesGuide) ? "hidden" : ""}>没有找到符合条件的植物。</p>
-      <div class="guide-grid">${guideCards.map(plant => `<button class="guide-card ${plant === guidePlant ? "guide-selected" : ""}" data-action="select-${plant}" data-species="${plant}" ${matchesGuide(plant) ? "" : "hidden"}>
-        <span class="guide-cover">${plantCover(plant)}<span class="guide-check" aria-hidden="true">✓</span></span>
-        <strong>${plantName(plant)} <small>乔木</small></strong>
-      </button>`).join("")}</div>` : "<p>完成植物委托后，图鉴会在这里点亮。</p>"}
-      ${choice("打开植物资料库", "open-library")}`;
+        <svg class="guide-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m14.4 14.4 4.1 4.1"/></svg>
+      </div>`)}
+      <p class="note guide-count">已点亮 ${collectedCount()} 株</p>
+      <div id="guide-results" aria-live="polite">${guideResults()}</div>`;
     return;
   }
   if (section === "profile") {
     const soundOn = !record.soundDisabled;
-    screen.innerHTML = `<h1 class="profile-title">调查员</h1>
-      <section class="profile-pass" aria-label="调查员证">
-        <div class="profile-pass-head"><span>外星观测局 · 调查员证</span><strong>等级 ${record.completed ? 1 : 0}</strong></div>
-        <div class="profile-identity"><div class="profile-insignia" aria-hidden="true">
-          <svg viewBox="0 0 48 48"><path d="M24 4 41 14v20L24 44 7 34V14z"/><path d="M24 35V24m0 3c-8 0-12-4-12-10 7 0 12 3 12 10Zm0 0c8 0 12-4 12-10-7 0-12 3-12 10Z"/></svg>
-        </div><div><h2>${safe(alias || "见习调查员")}</h2><p>${record.completed ? "浙江观察员" : "见习调查员"}</p></div></div>
-        <dl class="profile-stats"><div><dt>当前地区</dt><dd>浙江</dd></div><div><dt>已点亮植物</dt><dd>${collectedCount()} 株</dd></div></dl>
+    const plants = [
+      ["银杏", record.collected, () => guideCover("ginkgo")],
+      ["香樟", record.camphorCompleted, () => guideCover("camphor")],
+      ["挪威槭", record.mapleCompleted, () => guideCover("maple")]
+    ];
+    const collected = collectedCount();
+    const portrait = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(record.passAvatar || "")
+      ? `<img src="${record.passAvatar}" alt="">`
+      : "";
+    screen.innerHTML = `${tabHeading("观察员")}
+      <section class="profile-pass" aria-label="观察员证">
+        <div class="profile-pass-head"><span>外星观测局 · 观察员证</span><strong>等级 ${record.completed ? 1 : 0}</strong></div>
+        <div class="profile-identity"><div class="profile-insignia" aria-hidden="true">${portrait}</div>
+          <div class="profile-pass-info">
+            <h2>${safe(alias || "见习观察员")}</h2>
+            <p>${record.completed ? "浙江观察员" : "见习观察员"}</p>
+            <dl class="profile-stats"><div><dt>当前地区</dt><dd>中国 · 浙江</dd></div><div><dt>累计经验</dt><dd>${Number(record.experience) || 0} EXP</dd></div></dl>
+          </div>
+        </div>
       </section>
-      <section class="profile-section"><h2>成就</h2>
-        <div class="profile-row"><span class="profile-medal" aria-hidden="true">
+      <section class="profile-section profile-panel" aria-labelledby="profile-progress-title">
+        <h2 id="profile-progress-title">调查进度</h2>
+        <div class="profile-progress">
+          <div><span class="profile-progress-label">已点亮植物</span><strong class="profile-progress-count">${collected} / ${plants.length} 株</strong></div>
+          <progress aria-label="已点亮植物" value="${collected}" max="${plants.length}"></progress>
+        </div>
+        <div class="profile-achievement"><span class="profile-medal" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="m7 3 2 6m8-6-2 6M7 3h10"/><circle cx="12" cy="15" r="6"/><path d="m10 15 1.5 1.5L14 14"/></svg>
-        </span><strong>${record.completed ? "首份调查报告已归档" : "首份调查报告待解锁"}</strong></div>
+        </span><div><strong>首份调查报告</strong><p>${record.completed ? "已归档" : "完成银杏调查后解锁"}</p></div></div>
+      </section>
+      <section class="profile-section profile-panel" aria-labelledby="profile-collection-title">
+        <div class="profile-section-head"><h2 id="profile-collection-title">植物收藏</h2>
+          <button type="button" class="profile-guide-link" data-action="profile-open-guide">打开图鉴 <span aria-hidden="true">›</span></button>
+        </div>
+        <ul class="profile-collection">
+          ${plants.map(([name, unlocked, image]) => `<li class="profile-specimen${unlocked ? "" : " is-locked"}">
+            <div class="profile-specimen-frame">
+              <div class="profile-collection-cover">${unlocked ? image() : lockedPlantCover}</div>
+              <strong class="profile-specimen-name">${unlocked ? name : "数据缺失"}</strong>
+            </div>
+          </li>`).join("")}
+        </ul>
       </section>
       <section class="profile-section"><h2>设置</h2>
         <button type="button" class="profile-row profile-setting" data-action="toggle-sound" role="switch" aria-checked="${soundOn}" aria-label="答题音效">
@@ -552,9 +657,9 @@ function render() {
     return;
   }
   const pages = {
-    register: () => `<div class="register-content"><div class="register-intro"><h1>见习调查员报到</h1>
+    register: () => `<div class="register-content"><div class="register-intro"><h1>见习观察员报到</h1>
       <div class="quiz-vivi">${sprite("vivi", "neutral")}</div></div>
-      <form id="register-form" class="group"><label for="alias">调查员代号</label><input id="alias" name="alias" maxlength="16" required placeholder="输入你的代号" value="${safe(alias)}">
+      <form id="register-form" class="group"><label for="alias">观察员代号</label><input id="alias" name="alias" maxlength="16" required placeholder="输入你的代号" value="${safe(alias)}">
       <button class="action" type="submit">报到</button></form></div>
       <nav class="register-nav" aria-label="报到步骤"><button type="button" aria-label="上一步" disabled>‹</button><button type="submit" form="register-form" aria-label="下一步">›</button></nav>`,
     "intern-pass": () => `<div class="register-content register-pass-content">
@@ -574,7 +679,7 @@ function render() {
           ? notice()
           : choice("往上冲", "direction") + choice("往外铺", "direction") + choice("先看看再说", "hesitate")}</div>`,
     location: () => `<div class="location-observation group">
-      <button class="tile sample photo-panel" data-action="badge" aria-label="看完枝叶，继续查看调查员证">${ginkgoPhoto("up")}</button>
+      <button class="tile sample photo-panel" data-action="badge" aria-label="看完枝叶，继续查看观察员证">${ginkgoPhoto("up")}</button>
       ${spoken("阿浙", "顺着**枝条**往上看，就能看到上方的**叶子**。看完点一下照片，我们继续。")}
       ${choice("翻回看整株照片", "whole")}</div>`,
     badge: () => `${observerPass("已激活")}
@@ -594,8 +699,9 @@ function render() {
     "camphor-done": () => plantCelebration("香樟已点亮！", "maple"),
     "maple-done": dailySummary,
     maple: () => `${heading("第 3 / 3 种 · 看照片", "认识挪威槭")}
-      <div class="panel photo-panel">${photo("contrast", "挪威槭的两片完整叶子")}</div>
-      ${spoken("阿浙", "先看看叶片的整体轮廓，像不像一只张开的手？")}
+      <div class="panel photo-panel">${mapleWholePhoto()}</div>
+      ${spoken("阿浙", "先看看整棵树和树冠的轮廓。一会儿我们再靠近，看叶片有哪些特征。")}
+      <p class="note"><a href="https://commons.wikimedia.org/wiki/File:Acer_platanoides_in_autumn.jpg">整株照片：Tiia Monto · CC BY-SA 3.0</a></p>
       ${action("看局部", "maple-leaf")}`,
     "maple-leaf": () => `${heading("局部观察", "找叶缘的尖角")}
       <div class="panel photo-panel maple-detail">${photo("contrast", "挪威槭叶缘的尖裂片")}</div>
@@ -655,7 +761,7 @@ function render() {
 }
 
 function addPageNavigation() {
-  const canContinue = !bookOpen && section !== "library" && (stage === "location" || screen.querySelector(".action:not(:disabled)"));
+  const canContinue = !bookOpen && (stage === "location" || screen.querySelector(".action:not(:disabled)"));
   screen.insertAdjacentHTML("beforeend", `<nav class="register-nav lesson-navigation" aria-label="页面导航">
     <button type="button" data-action="page-previous" aria-label="上一页">‹</button>
     <button type="button" data-action="page-next" aria-label="下一页" ${canContinue ? "" : "disabled"}>›</button>
@@ -700,13 +806,15 @@ function openBook() {
 }
 
 backButton.addEventListener("click", () => {
-  if (bookOpen) {
+  if (guideDetailPlant) {
+    guideDetailPlant = undefined;
+    render();
+    window.scrollTo(0, guideScrollTop);
+    screen.querySelector(".guide-feature-open")?.focus({ preventScroll: true });
+  } else if (bookOpen) {
     bookOpen = false;
     render();
     window.scrollTo(0, 0);
-  } else if (section === "library") {
-    section = "book";
-    go("map");
   } else if (stage === "review") {
     go("challenge");
   } else if (stage === "challenge") {
@@ -772,16 +880,10 @@ screen.addEventListener("change", async (event) => {
 screen.addEventListener("submit", (event) => {
   if (event.target.method === "dialog") return;
   event.preventDefault();
-  if (event.target.matches("[data-search]")) {
-    searchTerm = event.target.elements.plant.value.trim();
-    render();
-    screen.querySelector("#plant-query").focus();
-    return;
-  }
   const input = event.target.elements.alias;
   alias = input.value.trim();
   if (!alias) {
-    input.setCustomValidity("请输入调查员代号。");
+    input.setCustomValidity("请输入观察员代号。");
     input.reportValidity();
     return;
   }
@@ -789,15 +891,17 @@ screen.addEventListener("submit", (event) => {
   line = 0;
   go("intern-pass");
 });
+function updateGuideSearch(event) {
+  if (event.target.id !== "guide-query") return;
+  const query = event.target.value.trim();
+  if (query === guideQuery) return;
+  guideQuery = query;
+  screen.querySelector("#guide-results").innerHTML = guideResults();
+}
+
+screen.addEventListener("compositionend", updateGuideSearch);
 screen.addEventListener("input", (event) => {
-  if (event.target.id === "guide-query") {
-    guideQuery = event.target.value.trim();
-    const cards = [...screen.querySelectorAll("[data-species]")];
-    if (cards.length) {
-      for (const card of cards) card.hidden = !matchesGuide(card.dataset.species);
-      screen.querySelector("#guide-empty").hidden = cards.some(card => !card.hidden);
-    }
-  }
+  if (!event.isComposing) updateGuideSearch(event);
   if (event.target.id === "alias") event.target.setCustomValidity("");
 });
 screen.closest(".app").addEventListener("click", (event) => {
@@ -936,7 +1040,7 @@ screen.addEventListener("click", (event) => {
         section = "home";
         return go("map");
       case "page-previous":
-        if (bookOpen || section === "library") {
+        if (bookOpen) {
           backButton.click();
           return;
         }
@@ -979,19 +1083,26 @@ screen.addEventListener("click", (event) => {
         return go("challenge");
       case "report":
         return startLessonReport();
-      case "open-library":
-        section = "library";
-        return go("map");
+      case "open-guide-detail":
+        guideScrollTop = window.scrollY;
+        guideDetailPlant = control.dataset.plant;
+        render();
+        window.scrollTo(0, 0);
+        screen.querySelector(".plant-entry h2").focus({ preventScroll: true });
+        return;
       case "select-ginkgo":
       case "select-camphor":
       case "select-maple":
         guidePlant = key.slice(7);
         render();
-        screen.querySelector("#guide-feature-title").focus();
+        screen.querySelector("#guide-feature-title")?.focus();
         return;
       case "toggle-sound":
         saveRecord({ soundDisabled: !record.soundDisabled });
         break;
+      case "profile-open-guide":
+        section = "book";
+        return go("map");
       case "photo-practice":
         reportMode = "practice";
         return go("challenge");
